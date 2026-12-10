@@ -1,0 +1,3465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Misteri Pelaku Zholim di Ruang Pisman — SMAN 2 Tangerang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --rpg-bg: #0f172a;
+      --rpg-box-bg: #102542;
+      --rpg-box-bg-2: #0a1628;
+      --rpg-border: #f8fafc;
+      --rpg-border-inner: #60a5fa;
+      --rpg-gold: #fbbf24;
+      --rpg-green: #34d399;
+      --rpg-red: #f87171;
+      --rpg-cyan: #38bdf8;
+      --rpg-text: #f1f5f9;
+      --rpg-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #070b14;
+      color: var(--rpg-text);
+      font-family: 'VT323', monospace;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pixel-font {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .retro-font {
+      font-family: 'VT323', monospace;
+    }
+
+    /* Main Game Container */
+    #app-shell {
+      width: 100%;
+      max-width: 960px;
+      height: 100%;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #0d1322;
+      border-left: 3px solid #1e293b;
+      border-right: 3px solid #1e293b;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Classic RPG Maker Window Frame */
+    .rpg-panel {
+      background: linear-gradient(180deg, var(--rpg-box-bg) 0%, var(--rpg-box-bg-2) 100%);
+      border: 3px solid var(--rpg-border);
+      box-shadow:
+        inset 0 0 0 2px var(--rpg-border-inner),
+        0 6px 18px rgba(0, 0, 0, 0.75);
+      border-radius: 6px;
+    }
+
+    /* Top HUD */
+    #hud-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #0b162c;
+      border-bottom: 3px solid #334155;
+      z-index: 15;
+      flex-shrink: 0;
+    }
+
+    .hud-location-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #172554;
+      border: 2px solid #60a5fa;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: #fef08a;
+      white-space: nowrap;
+    }
+
+    .hud-quest-box {
+      flex: 1;
+      min-width: 180px;
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 17px;
+      line-height: 1.15;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-quest-tag {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid #fbbf24;
+      padding: 2px 4px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Inventory Strip */
+    #hud-inventory {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 10px;
+      background: #091120;
+      border-bottom: 2px solid #1e293b;
+      font-size: 16px;
+      flex-shrink: 0;
+      z-index: 14;
+    }
+
+    .inv-slots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .inv-slot {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1.5px solid #334155;
+      background: #0f172a;
+      color: #64748b;
+      font-size: 15px;
+      transition: all 0.2s ease;
+    }
+
+    .inv-slot.owned {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.16);
+      color: #ecfdf5;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.3);
+    }
+
+    .inv-slot.delivered {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      color: #fde68a;
+    }
+
+    .rpg-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      padding: 6px 9px;
+      border-radius: 4px;
+      border: 2px solid #f8fafc;
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #1e3a8a;
+      transition: transform 0.08s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .rpg-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    .rpg-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #1e3a8a;
+    }
+
+    .rpg-btn.gold {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      box-shadow: 0 3px 0 #92400e;
+      color: #0f172a;
+      border-color: #fef3c7;
+    }
+
+    .rpg-btn.green {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 3px 0 #065f46;
+    }
+
+    .rpg-btn.red {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      box-shadow: 0 3px 0 #7f1d1d;
+    }
+
+    .rpg-btn.slate {
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      box-shadow: 0 3px 0 #1e293b;
+    }
+
+    /* Viewport Canvas Area */
+    #viewport-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #060911;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Room Transition Banner */
+    #room-toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      padding: 7px 16px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: #fef08a;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 12;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    #room-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Floating Item / Status Notification */
+    #center-banner {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 14px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: #34d399;
+      display: none;
+      z-index: 18;
+      text-align: center;
+      max-width: 90%;
+      line-height: 1.5;
+    }
+
+    /* RPG Maker Dialogue Box */
+    #dialogue-box {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      padding: 12px 14px;
+      display: none;
+      gap: 12px;
+      align-items: flex-start;
+      z-index: 25;
+      cursor: pointer;
+    }
+
+    #dialogue-portrait-wrap {
+      width: 68px;
+      height: 68px;
+      border: 2px solid #93c5fd;
+      border-radius: 4px;
+      background: #09152b;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #dialogue-portrait {
+      width: 64px;
+      height: 64px;
+      image-rendering: pixelated;
+    }
+
+    #dialogue-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #dialogue-speaker {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: #fbbf24;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #dialogue-role {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      color: #93c5fd;
+      font-weight: normal;
+    }
+
+    #dialogue-text {
+      font-size: 21px;
+      line-height: 1.25;
+      color: #f8fafc;
+      min-height: 52px;
+      white-space: pre-line;
+    }
+
+    #dialogue-next-hint {
+      text-align: right;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: #38bdf8;
+      margin-top: 4px;
+      animation: blinkCursor 0.9s infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    /* Bottom Touch / Virtual Controller */
+    #touch-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #09101f;
+      border-top: 3px solid #1e293b;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 42px);
+      grid-template-rows: repeat(2, 38px);
+      gap: 4px;
+    }
+
+    .dpad-btn {
+      background: #1e293b;
+      border: 2px solid #64748b;
+      border-radius: 6px;
+      color: #f8fafc;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0f172a;
+      touch-action: manipulation;
+    }
+
+    .dpad-btn:active, .dpad-btn.active {
+      background: #3b82f6;
+      border-color: #eff6ff;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0f172a;
+    }
+
+    .control-hint-center {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 16px;
+      line-height: 1.2;
+      padding: 0 8px;
+    }
+
+    .action-pad {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .action-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      border: 3px solid #f8fafc;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.65);
+      touch-action: manipulation;
+    }
+
+    .action-circle.btn-a {
+      background: radial-gradient(circle at 35% 35%, #34d399, #059669);
+    }
+
+    .action-circle.btn-b {
+      background: radial-gradient(circle at 35% 35%, #fbbf24, #d97706);
+      color: #0f172a;
+    }
+
+    .action-circle:active {
+      transform: translateY(2px);
+    }
+
+    /* Modals (Title, Quiz, Notebook, Victory) */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 8, 18, 0.86);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 40;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 760px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: 16px 18px;
+      position: relative;
+    }
+
+    /* Quiz Styling */
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #334155;
+      margin-bottom: 12px;
+    }
+
+    .diff-badge {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .diff-mudah { background: #065f46; color: #6ee7b7; border: 1px solid #34d399; }
+    .diff-sedang { background: #78350f; color: #fde68a; border: 1px solid #fbbf24; }
+    .diff-susah { background: #7f1d1d; color: #fecaca; border: 1px solid #f87171; }
+
+    .quiz-question-text {
+      font-size: 22px;
+      line-height: 1.3;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.75);
+      border: 2px solid #334155;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-option-btn {
+      width: 100%;
+      text-align: left;
+      background: #13223f;
+      border: 2px solid #475569;
+      border-radius: 6px;
+      padding: 9px 12px;
+      color: #f1f5f9;
+      font-family: 'VT323', monospace;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.12s ease;
+    }
+
+    .quiz-option-btn:hover:not(:disabled) {
+      border-color: #60a5fa;
+      background: #1d3561;
+    }
+
+    .quiz-option-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-option-btn.correct {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.25);
+      color: #ecfdf5;
+    }
+
+    .quiz-option-btn.wrong {
+      border-color: #f87171;
+      background: rgba(239, 68, 68, 0.25);
+      color: #fef2f2;
+    }
+
+    .opt-letter {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      background: #0f172a;
+      border: 1px solid #64748b;
+      padding: 4px 6px;
+      border-radius: 4px;
+      color: #fbbf24;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .quiz-explanation {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 6px;
+      border: 2px solid #38bdf8;
+      background: rgba(14, 116, 144, 0.22);
+      font-size: 19px;
+      line-height: 1.3;
+      display: none;
+    }
+
+    .quiz-explanation.show {
+      display: block;
+    }
+
+    /* Notebook Tabs & Cards */
+    .nb-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .nb-tab {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      padding: 7px 10px;
+      border-radius: 4px;
+      border: 2px solid #475569;
+      background: #0f172a;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .nb-tab.active {
+      border-color: #fbbf24;
+      background: #1e3a8a;
+      color: #fef08a;
+    }
+
+    .nb-section {
+      display: none;
+      font-size: 20px;
+      line-height: 1.35;
+      color: #e2e8f0;
+    }
+
+    .nb-section.active {
+      display: block;
+    }
+
+    .formula-box {
+      background: #091224;
+      border-left: 4px solid #fbbf24;
+      border-top: 1px solid #334155;
+      border-right: 1px solid #334155;
+      border-bottom: 1px solid #334155;
+      padding: 8px 12px;
+      margin: 8px 0;
+      border-radius: 0 6px 6px 0;
+      color: #fef08a;
+      font-size: 21px;
+    }
+
+    .example-box {
+      background: rgba(30, 58, 138, 0.28);
+      border: 1.5px dashed #60a5fa;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-size: 19px;
+      color: #dbeafe;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #091120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .hud-location-badge { font-size: 8px; padding: 3px 6px; }
+      .hud-quest-box { font-size: 15px; }
+      .rpg-btn { font-size: 8px; padding: 5px 7px; }
+      #dialogue-text { font-size: 18px; min-height: 46px; }
+      #dialogue-portrait-wrap { width: 54px; height: 54px; }
+      #dialogue-portrait { width: 50px; height: 50px; }
+      .quiz-question-text { font-size: 19px; }
+      .quiz-option-btn { font-size: 18px; padding: 8px 10px; }
+      .control-hint-center { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top HUD -->
+    <div id="hud-top">
+      <div class="hud-location-badge" id="hud-location">
+        <span>📍</span>
+        <span id="hud-room-name">KELAS MTK WAJIB</span>
+      </div>
+      <div class="hud-quest-box">
+        <span class="hud-quest-tag">MISI</span>
+        <span id="hud-quest-text">Bicara dengan Pak Noadi di depan kelas.</span>
+      </div>
+      <div class="hud-actions">
+        <button class="rpg-btn gold" id="btn-notebook" title="Buka Buku Catatan (Tombol B)">
+          <span>📓</span><span>CATATAN</span>
+        </button>
+        <button class="rpg-btn slate" id="btn-sound" title="Suara On/Off">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Inventory & Stats Bar -->
+    <div id="hud-inventory">
+      <div class="inv-slots">
+        <span style="color:#94a3b8; font-size:15px;">🎒 Barang Bukti / Imbalan:</span>
+        <div class="inv-slot" id="slot-bakso">🍜 Bakso Bang Mullet</div>
+        <div class="inv-slot" id="slot-kebab">🌯 Kebab Mamih</div>
+        <div class="inv-slot" id="slot-geprek">🍗 Ayam Geprek Bunda</div>
+      </div>
+      <div style="color:#38bdf8; font-size:15px; white-space:nowrap;" id="hud-score-mini">
+        Akurasi: -
+      </div>
+    </div>
+
+    <!-- Main Game Canvas Viewport -->
+    <div id="viewport-wrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Room Name Toast -->
+      <div id="room-toast" class="rpg-panel">SMAN 2 TANGERANG</div>
+
+      <!-- Center Event Banner -->
+      <div id="center-banner" class="rpg-panel"></div>
+
+      <!-- RPG Maker Classic Dialogue Box -->
+      <div id="dialogue-box" class="rpg-panel">
+        <div id="dialogue-portrait-wrap">
+          <canvas id="dialogue-portrait" width="32" height="32"></canvas>
+        </div>
+        <div id="dialogue-content">
+          <div id="dialogue-speaker">
+            <span id="speaker-name">Pak Noadi</span>
+            <span id="dialogue-role">Guru Matematika Wajib</span>
+          </div>
+          <div id="dialogue-text"></div>
+          <div id="dialogue-next-hint">[SPACE / KLIK UNTUK LANJUT ▼]</div>
+        </div>
+      </div>
+
+      <!-- Title Screen Modal -->
+      <div id="modal-title" class="modal-overlay open">
+        <div class="modal-card rpg-panel" style="text-align:center; max-width:650px;">
+          <div style="font-family:'Press Start 2P',monospace; font-size:9px; color:#38bdf8; letter-spacing:1px; margin-bottom:8px;">
+            SMAN 2 TANGERANG • RPG EDUKASI MATEMATIKA
+          </div>
+          <h1 class="pixel-font" style="font-size:clamp(15px, 3vw, 22px); line-height:1.55; color:#fbbf24; margin:8px 0 10px; text-shadow: 3px 3px 0 #091120;">
+            MISTERI PELAKU ZHOLIM<br/>DI RUANG PISMAN
+          </h1>
+          <div style="display:flex; justify-content:center; gap:14px; margin:14px 0;">
+            <canvas id="title-preview-canvas" width="240" height="76" style="border:2px solid #475569; border-radius:6px; background:#09152b; image-rendering:pixelated;"></canvas>
+          </div>
+          <p style="font-size:20px; line-height:1.35; color:#e2e8f0; margin:10px auto 14px; max-width:560px;">
+            Seseorang telah membuang sampah berserakan di <span style="color:#34d399; font-weight:bold;">Ruang Ekskul Pisman (Pengkajian Islam)</span> pada jam KBM terakhir!
+            Sebagai anggota <span style="color:#60a5fa; font-weight:bold;">OSIS SMAN 2 Tangerang</span>, pecahkan misteri ini menggunakan ketajaman logika dan konsep <span style="color:#fbbf24; font-weight:bold;">Peluang Matematika</span>!
+          </p>
+          <div style="background:rgba(15,23,42,0.75); border:1.5px solid #334155; border-radius:6px; padding:10px; margin-bottom:16px; font-size:17px; color:#cbd5e1; text-align:left;">
+            <div>🎮 <strong style="color:#fbbf24;">Gerak:</strong> Tombol Panah / WASD / D-Pad Layar</div>
+            <div>💬 <strong style="color:#34d399;">Interaksi & Lanjut Dialog:</strong> Spasi / Enter / Tombol A</div>
+            <div>📓 <strong style="color:#38bdf8;">Buku Catatan Materi Peluang:</strong> Tombol B / Klik Tombol Catatan</div>
+          </div>
+          <button class="rpg-btn gold" id="btn-start-game" style="font-size:12px; padding:12px 22px;">
+            ▶ MULAI PENYELIDIKAN
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz Modal -->
+      <div id="modal-quiz" class="modal-overlay">
+        <div class="modal-card rpg-panel">
+          <div class="quiz-header">
+            <div>
+              <div class="pixel-font" style="font-size:11px; color:#fbbf24;" id="quiz-npc-title">Tantangan Bu Yossi</div>
+              <div style="font-size:17px; color:#93c5fd;" id="quiz-progress-text">Soal 1 dari 5 • Syarat Lulus: Minimal 80%</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="diff-badge diff-mudah" id="quiz-diff-badge">MUDAH</span>
+              <button class="rpg-btn slate" id="btn-quiz-notebook" title="Buka Catatan Rumus">📓 RUMUS</button>
+            </div>
+          </div>
+
+          <div class="quiz-question-text" id="quiz-question"></div>
+          <div class="quiz-options" id="quiz-options"></div>
+
+          <div class="quiz-explanation" id="quiz-explanation">
+            <div class="pixel-font" style="font-size:10px; margin-bottom:5px;" id="quiz-feedback-status">BENAR!</div>
+            <div id="quiz-explanation-body"></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; gap:8px;">
+            <div style="font-size:18px; color:#cbd5e1;" id="quiz-live-score">Benar: 0 / 0</div>
+            <button class="rpg-btn green" id="btn-quiz-next" style="display:none; font-size:10px; padding:9px 14px;">
+              SOAL BERIKUTNYA ▶
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Result Summary Modal -->
+      <div id="modal-quiz-result" class="modal-overlay">
+        <div class="modal-card rpg-panel" style="max-width:520px; text-align:center;">
+          <div class="pixel-font" style="font-size:14px; margin-bottom:10px;" id="qres-title">HASIL TANTANGAN</div>
+          <div style="font-size:44px; font-weight:bold; margin:6px 0;" id="qres-percent">100%</div>
+          <p style="font-size:20px; line-height:1.35; color:#e2e8f0; margin-bottom:16px;" id="qres-message"></p>
+          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <button class="rpg-btn gold" id="btn-qres-retry" style="display:none; padding:10px 14px;">↻ ULANGI TANTANGAN</button>
+            <button class="rpg-btn green" id="btn-qres-continue" style="padding:10px 16px;">LANJUTKAN ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notebook (Buku Catatan) Modal -->
+      <div id="modal-notebook" class="modal-overlay">
+        <div class="modal-card rpg-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #334155; padding-bottom:8px; margin-bottom:10px;">
+            <div>
+              <div class="pixel-font" style="font-size:12px; color:#fbbf24;">📓 BUKU CATATAN PELUANG</div>
+              <div style="font-size:17px; color:#93c5fd;">Catatan Materi Matematika Wajib — Pak Noadi (SMAN 2 Tangerang)</div>
+            </div>
+            <button class="rpg-btn red" id="btn-close-notebook">✕ TUTUP</button>
+          </div>
+
+          <div id="notebook-intro-alert" style="display:none; background:rgba(52,211,153,0.16); border:1.5px solid #34d399; border-radius:6px; padding:8px 12px; margin-bottom:10px; font-size:18px; color:#a7f3d0;">
+            ✨ <strong>Buku Catatan Diterima!</strong> Kamu bisa membuka catatan rumus Peluang ini kapan saja selama penyelidikan maupun saat menjawab kuis!
+          </div>
+
+          <div class="nb-tabs">
+            <button class="nb-tab active" data-tab="tab-sampel">1. RUANG & TITIK SAMPEL</button>
+            <button class="nb-tab" data-tab="tab-peluang">2. NILAI PELUANG</button>
+            <button class="nb-tab" data-tab="tab-frekuensi">3. FREKUENSI HARAPAN</button>
+          </div>
+
+          <!-- Tab 1 -->
+          <div class="nb-section active" id="tab-sampel">
+            <p><strong>• Ruang Sampel ($S$):</strong> Himpunan dari semua hasil yang mungkin terjadi pada suatu percobaan acak.</p>
+            <p><strong>• Titik Sampel ($n(S)$):</strong> Setiap anggota di dalam ruang sampel, dan $n(S)$ menyatakan banyaknya anggota ruang sampel.</p>
+            <div class="formula-box">
+              <div>🪙 <strong>Pelemparan $k$ Koin:</strong> $n(S) = 2^k$ (1 koin = 2, 2 koin = 4, 3 koin = 8)</div>
+              <div>🎲 <strong>Pelemparan $k$ Dadu:</strong> $n(S) = 6^k$ (1 dadu = 6, 2 dadu = 36)</div>
+              <div>🃏 <strong>1 Set Kartu Remi:</strong> $n(S) = 52$ (4 jenis: Sekop, Hati, Wajik, Keriting @ 13 kartu)</div>
+              <div>🔢 <strong>Pengambilan Acak Sekaligus:</strong> Gunakan Kombinasi $_nC_r = \frac{n!}{r!(n-r)!}$</div>
+            </div>
+            <div class="example-box">
+              <strong>Contoh Singkat:</strong> Pada pelemparan 2 dadu bersamaan, titik sampel berjumlah 9 adalah $\{(3,6), (4,5), (5,4), (6,3)\}$ sehingga $n(A) = 4$ dan $n(S) = 36$.
+            </div>
+          </div>
+
+          <!-- Tab 2 -->
+          <div class="nb-section" id="tab-peluang">
+            <p><strong>• Nilai Peluang Kejadian $A$:</strong> Perbandingan antara banyaknya titik sampel kejadian $A$ dengan banyaknya seluruh titik sampel dalam ruang sampel $S$.</p>
+            <div class="formula-box">
+              <div>📐 <strong>Rumus Dasar:</strong> $P(A) = \frac{n(A)}{n(S)}$</div>
+              <div>📏 <strong>Kisaran Nilai:</strong> $0 \le P(A) \le 1$ ($0$ = mustahil, $1$ = pasti terjadi)</div>
+              <div>🔄 <strong>Peluang Komplemen (Bukan $A$):</strong> $P(A^c) = 1 - P(A)$</div>
+              <div>➕ <strong>Saling Lepas:</strong> $P(A \cup B) = P(A) + P(B)$</div>
+              <div>🔗 <strong>Tidak Saling Lepas:</strong> $P(A \cup B) = P(A) + P(B) - P(A \cap B)$</div>
+            </div>
+            <div class="example-box">
+              <strong>Contoh Singkat:</strong> Jika peluang hujan hari ini adalah $P(H) = 0,35$, maka peluang tidak hujan adalah $P(H^c) = 1 - 0,35 = 0,65$.
+            </div>
+          </div>
+
+          <!-- Tab 3 -->
+          <div class="nb-section" id="tab-frekuensi">
+            <p><strong>• Frekuensi Harapan ($F_h$):</strong> Banyaknya kejadian yang diharapkan muncul apabila suatu percobaan dilakukan berulang kali sebanyak $n$ kali.</p>
+            <div class="formula-box">
+              <div>🎯 <strong>Rumus Frekuensi Harapan:</strong> $F_h(A) = P(A) \times n$</div>
+              <div style="font-size:18px; color:#cbd5e1;">Keterangan: $P(A)$ = peluang kejadian $A$, $n$ = banyaknya percobaan yang dilakukan.</div>
+            </div>
+            <div class="example-box">
+              <strong>Contoh Singkat:</strong> Sebuah dadu dilempar sebanyak $120$ kali. Peluang muncul mata dadu prima ($\{2,3,5\}$) adalah $\frac{3}{6} = \frac{1}{2}$. Maka frekuensi harapannya $F_h = \frac{1}{2} \times 120 = 60$ kali.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory / Case Solved Modal -->
+      <div id="modal-victory" class="modal-overlay">
+        <div class="modal-card rpg-panel" style="max-width:600px; text-align:center;">
+          <div class="pixel-font" style="font-size:10px; color:#34d399; margin-bottom:6px;">
+            ★ MISI SELESAI • SMAN 2 TANGERANG ★
+          </div>
+          <h2 class="pixel-font" style="font-size:clamp(15px, 3vw, 21px); color:#fbbf24; margin:6px 0 12px; line-height:1.4;">
+            CASE SOLVED!<br/>MISTERI RUANG PISMAN TERPECAHKAN
+          </h2>
+          <p style="font-size:20px; line-height:1.35; color:#f1f5f9; margin-bottom:14px;">
+            <strong>Aryasatya</strong> dan <strong>Agoy</strong> akhirnya menyerahkan diri kepada Guru BK dan membersihkan seluruh sampah di <strong>Ruang Ekskul Pisman</strong>! Ketertiban SMAN 2 Tangerang kembali terjaga berkat analisis Peluangmu.
+          </p>
+          <div style="background:#091224; border:2px solid #38bdf8; border-radius:6px; padding:12px; margin-bottom:16px; display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; text-align:center;">
+            <div>
+              <div style="font-size:16px; color:#94a3b8;">Total Soal Dijawab</div>
+              <div class="pixel-font" style="font-size:14px; color:#f8fafc; margin-top:4px;" id="vic-total">0</div>
+            </div>
+            <div>
+              <div style="font-size:16px; color:#94a3b8;">Jawaban Benar</div>
+              <div class="pixel-font" style="font-size:14px; color:#34d399; margin-top:4px;" id="vic-correct">0</div>
+            </div>
+            <div>
+              <div style="font-size:16px; color:#94a3b8;">Akurasi Keseluruhan</div>
+              <div class="pixel-font" style="font-size:14px; color:#fbbf24; margin-top:4px;" id="vic-accuracy">100%</div>
+            </div>
+            <div>
+              <div style="font-size:16px; color:#94a3b8;">Predikat Detektif</div>
+              <div class="pixel-font" style="font-size:11px; color:#38bdf8; margin-top:6px;" id="vic-rank">DETEKTIF UTAMA</div>
+            </div>
+          </div>
+          <button class="rpg-btn gold" id="btn-play-again" style="font-size:11px; padding:12px 20px;">
+            ↻ MAIN LAGI (PLAY AGAIN)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Virtual Controller -->
+    <div id="touch-controls">
+      <div class="dpad-grid">
+        <div></div>
+        <button class="dpad-btn" data-dir="up" aria-label="Atas">▲</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="left" aria-label="Kiri">◀</button>
+        <button class="dpad-btn" data-dir="down" aria-label="Bawah">▼</button>
+        <button class="dpad-btn" data-dir="right" aria-label="Kanan">▶</button>
+      </div>
+
+      <div class="control-hint-center">
+        <div>Gunakan <strong style="color:#f8fafc;">WASD / Panah</strong> untuk berjalan ke pintu & karakter</div>
+        <div>Tekan <strong style="color:#34d399;">SPASI / ENTER</strong> untuk bicara • <strong style="color:#fbbf24;">B</strong> untuk Catatan</div>
+      </div>
+
+      <div class="action-pad">
+        <button class="action-circle btn-b" id="touch-btn-b" aria-label="Buku Catatan">
+          <span>B</span>
+          <span style="font-size:7px;">CATATAN</span>
+        </button>
+        <button class="action-circle btn-a" id="touch-btn-a" aria-label="Interaksi">
+          <span>A</span>
+          <span style="font-size:7px;">AKSI</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. WEB AUDIO API RETRO SYNTHESIZER (NO EXTERNAL AUDIO FILES)
+     * =========================================================================
+     */
+    class RetroAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.lastStepTime = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playTone(freq, duration, type = 'square', volume = 0.08, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      step() {
+        const now = performance.now();
+        if (now - this.lastStepTime < 220) return;
+        this.lastStepTime = now;
+        this.playTone(145, 0.045, 'triangle', 0.04);
+      }
+
+      blip(pitch = 520) {
+        this.playTone(pitch, 0.04, 'square', 0.035);
+      }
+
+      door() {
+        this.playTone(260, 0.08, 'triangle', 0.07, 0);
+        this.playTone(390, 0.11, 'triangle', 0.07, 0.07);
+      }
+
+      bell() {
+        // School chime (Westminster style)
+        const notes = [659.25, 523.25, 587.33, 392.00];
+        notes.forEach((n, i) => {
+          this.playTone(n, 0.35, 'sine', 0.11, i * 0.28);
+        });
+      }
+
+      correct() {
+        this.playTone(523.25, 0.1, 'square', 0.08, 0);
+        this.playTone(659.25, 0.1, 'square', 0.08, 0.09);
+        this.playTone(783.99, 0.18, 'square', 0.09, 0.18);
+      }
+
+      wrong() {
+        this.playTone(220, 0.16, 'sawtooth', 0.08, 0);
+        this.playTone(175, 0.24, 'sawtooth', 0.08, 0.14);
+      }
+
+      itemGet() {
+        const seq = [523.25, 659.25, 783.99, 1046.5];
+        seq.forEach((f, idx) => {
+          this.playTone(f, 0.12, 'square', 0.085, idx * 0.08);
+        });
+      }
+
+      victory() {
+        const melody = [
+          { f: 523.25, d: 0.13, t: 0.0 },
+          { f: 523.25, d: 0.13, t: 0.15 },
+          { f: 523.25, d: 0.13, t: 0.30 },
+          { f: 659.25, d: 0.30, t: 0.46 },
+          { f: 587.33, d: 0.15, t: 0.80 },
+          { f: 659.25, d: 0.15, t: 0.98 },
+          { f: 783.99, d: 0.45, t: 1.16 }
+        ];
+        melody.forEach(m => this.playTone(m.f, m.d, 'square', 0.09, m.t));
+      }
+    }
+
+    const sfx = new RetroAudio();
+
+    /**
+     * =========================================================================
+     * 2. QUESTION BANK (10 MUDAH, 12 SEDANG, 14 SUSAH — ALL 5 OPTIONS A-E)
+     * =========================================================================
+     */
+    const QUESTION_BANK = {
+      mudah: [
+        {
+          q: "Pada percobaan pelemparan sebuah dadu bersisi enam dan sekeping uang logam secara bersamaan, berapakah banyaknya titik sampel n(S) seluruhnya?",
+          options: ["8", "10", "12", "18", "36"],
+          correctIndex: 2,
+          explanation: "Satu dadu memiliki 6 hasil (1,2,3,4,5,6) dan sekeping koin memiliki 2 hasil (Angka, Gambar). Sehingga n(S) = 6 × 2 = 12."
+        },
+        {
+          q: "Tiga keping uang logam dilemparkan secara bersamaan satu kali. Banyaknya anggota ruang sampel percobaan tersebut adalah...",
+          options: ["3", "6", "8", "9", "12"],
+          correctIndex: 2,
+          explanation: "Untuk pelemparan k keping uang logam, n(S) = 2^k. Karena k = 3, maka n(S) = 2³ = 8."
+        },
+        {
+          q: "Sebuah dadu bermata enam dilempar sekali. Peluang munculnya mata dadu bilangan prima adalah...",
+          options: ["1/6", "1/3", "1/2", "2/3", "5/6"],
+          correctIndex: 2,
+          explanation: "Ruang sampel S = {1,2,3,4,5,6} -> n(S) = 6. Mata dadu prima A = {2,3,5} -> n(A) = 3. Jadi P(A) = 3/6 = 1/2."
+        },
+        {
+          q: "Dalam sebuah kotak terdapat 5 bola merah, 3 bola biru, dan 2 bola kuning. Jika diambil 1 bola secara acak, peluang terambil bola biru adalah...",
+          options: ["1/10", "1/5", "3/10", "1/2", "3/7"],
+          correctIndex: 2,
+          explanation: "Total bola n(S) = 5 + 3 + 2 = 10. Jumlah bola biru n(B) = 3. Peluang terambil bola biru P(B) = 3/10."
+        },
+        {
+          q: "Satu set kartu remi lengkap (52 kartu) dikocok lalu diambil 1 kartu secara acak. Peluang terambilnya kartu As adalah...",
+          options: ["1/52", "1/26", "1/13", "4/13", "1/4"],
+          correctIndex: 2,
+          explanation: "Dalam 52 kartu remi terdapat 4 kartu As (As Sekop, As Hati, As Wajik, As Keriting). Maka P(As) = 4/52 = 1/13."
+        },
+        {
+          q: "Dari huruf-huruf pembentuk kata 'PISMAN' dipilih satu huruf secara acak. Peluang terpilihnya huruf vokal adalah...",
+          options: ["1/6", "1/3", "1/2", "2/3", "5/6"],
+          correctIndex: 1,
+          explanation: "Kata 'PISMAN' terdiri dari 6 huruf berbeda: P, I, S, M, A, N. Huruf vokalnya adalah I dan A (2 huruf). Peluang = 2/6 = 1/3."
+        },
+        {
+          q: "Dua keping koin dilempar bersamaan sekali. Peluang munculnya keduanya sisi Gambar (GG) adalah...",
+          options: ["1/8", "1/4", "1/3", "1/2", "3/4"],
+          correctIndex: 1,
+          explanation: "Ruang sampel 2 koin S = {AA, AG, GA, GG} -> n(S) = 4. Kejadian keduanya gambar = {GG} -> n(A) = 1. Jadi P(GG) = 1/4."
+        },
+        {
+          q: "Sebuah roda undian dibagi menjadi 8 juring sama besar yang diberi nomor 1 sampai 8. Peluang panah berhenti pada nomor kelipatan 3 adalah...",
+          options: ["1/8", "1/4", "3/8", "1/2", "5/8"],
+          correctIndex: 1,
+          explanation: "Kelipatan 3 dari 1 sampai 8 adalah {3, 6} sebanyak 2 angka. Maka P = 2/8 = 1/4."
+        },
+        {
+          q: "Manakah pernyataan berikut yang BENAR mengenai kisaran nilai peluang suatu kejadian A?",
+          options: [
+            "-1 ≤ P(A) ≤ 1",
+            "0 < P(A) < 1",
+            "0 ≤ P(A) ≤ 1",
+            "P(A) ≥ 1",
+            "P(A) selalu berupa pecahan biasa"
+          ],
+          correctIndex: 2,
+          explanation: "Nilai peluang suatu kejadian selalu berada di antara 0 (kejadian mustahil) hingga 1 (kejadian pasti), ditulis 0 ≤ P(A) ≤ 1."
+        },
+        {
+          q: "Sebuah dadu dilempar sekali. Peluang muncul mata dadu faktor dari 6 adalah...",
+          options: ["1/6", "1/3", "1/2", "2/3", "5/6"],
+          correctIndex: 3,
+          explanation: "Faktor dari 6 pada mata dadu adalah {1, 2, 3, 6} yang berjumlah 4 titik sampel. Maka P = 4/6 = 2/3."
+        }
+      ],
+      sedang: [
+        {
+          q: "Dua buah dadu dilemparkan secara bersamaan satu kali. Peluang munculnya mata dadu berjumlah 9 adalah...",
+          options: ["1/12", "1/9", "5/36", "1/6", "7/36"],
+          correctIndex: 1,
+          explanation: "n(S) = 36. Pasangan mata dadu berjumlah 9: {(3,6), (4,5), (5,4), (6,3)} ada 4 pasang. Maka P = 4/36 = 1/9."
+        },
+        {
+          q: "Peluang seorang siswa SMAN 2 Tangerang lulus ujian praktik adalah 0,88. Jika terdapat 250 siswa yang mengikuti ujian, frekuensi harapan siswa yang TIDAK lulus adalah...",
+          options: ["22 siswa", "30 siswa", "88 siswa", "120 siswa", "220 siswa"],
+          correctIndex: 1,
+          explanation: "Peluang tidak lulus P(L^c) = 1 - 0,88 = 0,12. Frekuensi harapan tidak lulus = 0,12 × 250 = 30 siswa."
+        },
+        {
+          q: "Tiga keping uang logam dilempar bersama-sama sebanyak 160 kali. Frekuensi harapan munculnya tepat 2 sisi Angka dan 1 sisi Gambar adalah...",
+          options: ["20 kali", "40 kali", "60 kali", "80 kali", "120 kali"],
+          correctIndex: 2,
+          explanation: "n(S) = 8. Kejadian 2 Angka 1 Gambar = {AAG, AGA, GAA} -> n(A) = 3, sehingga P(A) = 3/8. Fh = (3/8) × 160 = 60 kali."
+        },
+        {
+          q: "Satu kartu diambil secara acak dari 52 kartu remi. Peluang terambil kartu berwarna merah ATAU kartu King adalah...",
+          options: ["7/13", "15/26", "1/2", "30/52", "8/13"],
+          correctIndex: 0,
+          explanation: "Kartu merah = 26, kartu King = 4, irisan (King merah) = 2. P(Merah ∪ King) = (26 + 4 - 2)/52 = 28/52 = 7/13."
+        },
+        {
+          q: "Sebuah dadu dilemparkan sebanyak 180 kali. Frekuensi harapan munculnya mata dadu lebih dari 4 adalah...",
+          options: ["30 kali", "45 kali", "60 kali", "90 kali", "120 kali"],
+          correctIndex: 2,
+          explanation: "Mata dadu lebih dari 4 adalah {5, 6} -> P(A) = 2/6 = 1/3. Frekuensi harapan Fh = (1/3) × 180 = 60 kali."
+        },
+        {
+          q: "Dua buah dadu dilempar bersamaan sekali. Peluang munculnya kedua mata dadu kembar (sama) adalah...",
+          options: ["1/36", "1/12", "1/9", "1/6", "1/3"],
+          correctIndex: 3,
+          explanation: "Pasangan kembar: {(1,1),(2,2),(3,3),(4,4),(5,5),(6,6)} sebanyak 6 pasang dari n(S) = 36. Peluang = 6/36 = 1/6."
+        },
+        {
+          q: "Dalam sebuah kantong terdapat 6 kelereng hijau dan 4 kelereng putih. Diambil 1 kelereng secara acak. Peluang terambil BUKAN kelereng putih adalah...",
+          options: ["2/5", "1/2", "3/5", "2/3", "4/5"],
+          correctIndex: 2,
+          explanation: "Peluang terambil putih P(Putih) = 4/10 = 2/5. Peluang bukan putih = 1 - 2/5 = 3/5 (yaitu peluang kelereng hijau 6/10)."
+        },
+        {
+          q: "Sebuah dadu dan sekeping koin dilempar bersama sebanyak 120 kali. Frekuensi harapan munculnya sisi Angka pada koin dan bilangan genap pada dadu adalah...",
+          options: ["20 kali", "30 kali", "40 kali", "50 kali", "60 kali"],
+          correctIndex: 1,
+          explanation: "n(S) = 12. Kejadian Angka & Genap = {(A,2), (A,4), (A,6)} -> n(A) = 3, sehingga P(A) = 3/12 = 1/4. Fh = (1/4) × 120 = 30 kali."
+        },
+        {
+          q: "Dari angka 1, 2, 3, 4, 5 dipilih satu angka secara acak. Peluang terpilih angka ganjil atau bilangan prima adalah...",
+          options: ["2/5", "3/5", "4/5", "1/5", "1"],
+          correctIndex: 2,
+          explanation: "Ganjil = {1,3,5}, Prima = {2,3,5}. Gabungannya = {1,2,3,5} berjumlah 4 angka dari 5 angka. Peluang = 4/5."
+        },
+        {
+          q: "Dua dadu dilempar sekali. Peluang muncul jumlah kedua mata dadu kurang dari 4 adalah...",
+          options: ["1/36", "1/18", "1/12", "1/9", "1/6"],
+          correctIndex: 2,
+          explanation: "Jumlah kurang dari 4 berarti jumlah 2 atau 3: {(1,1), (1,2), (2,1)} sebanyak 3 pasang dari 36. P = 3/36 = 1/12."
+        },
+        {
+          q: "Peluang tim futsal SMAN 2 Tangerang menang dalam pertandingan adalah 0,65 dan peluang seri adalah 0,20. Peluang tim tersebut kalah adalah...",
+          options: ["0,10", "0,15", "0,25", "0,35", "0,85"],
+          correctIndex: 1,
+          explanation: "Total peluang menang + seri + kalah = 1. Maka P(Kalah) = 1 - (0,65 + 0,20) = 1 - 0,85 = 0,15."
+        },
+        {
+          q: "Dalam percobaan melambungkan 2 dadu sebanyak 216 kali, frekuensi harapan munculnya mata dadu berjumlah 7 adalah...",
+          options: ["18 kali", "24 kali", "30 kali", "36 kali", "42 kali"],
+          correctIndex: 3,
+          explanation: "Jumlah 7 pada 2 dadu: {(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)} ada 6 pasang -> P = 6/36 = 1/6. Fh = (1/6) × 216 = 36 kali."
+        }
+      ],
+      susah: [
+        {
+          q: "Sebuah kotak berisi 6 bola merah dan 4 bola biru. Jika diambil 2 bola sekaligus secara acak, peluang terambilnya 1 bola merah dan 1 bola biru adalah...",
+          options: ["4/15", "1/3", "8/15", "3/5", "2/3"],
+          correctIndex: 2,
+          explanation: "n(S) = 10C2 = (10×9)/2 = 45. Banyak cara 1 merah & 1 biru = 6C1 × 4C1 = 6 × 4 = 24. Peluang = 24/45 = 8/15."
+        },
+        {
+          q: "Dari 8 pengurus OSIS (5 putra dan 3 putri) akan dipilih 3 orang secara acak untuk menjadi tim investigasi. Peluang terpilihnya paling sedikit 2 putri adalah...",
+          options: ["15/56", "16/56", "18/56", "21/56", "25/56"],
+          correctIndex: 1,
+          explanation: "n(S) = 8C3 = 56. Paling sedikit 2 putri: (2 putri 1 putra) + (3 putri) = (3C2 × 5C1) + 3C3 = (3×5) + 1 = 16. P = 16/56."
+        },
+        {
+          q: "Dua buah dadu dilemparkan bersamaan sekali. Peluang munculnya mata dadu berjumlah 8 ATAU kedua mata dadu kembar adalah...",
+          options: ["11/36", "5/18", "1/3", "13/36", "7/18"],
+          correctIndex: 1,
+          explanation: "Jumlah 8 = {(2,6),(3,5),(4,4),(5,3),(6,2)} (5). Kembar = {(1,1)..(6,6)} (6). Irisan {(4,4)} (1). Gabungan = 5 + 6 - 1 = 10. P = 10/36 = 5/18."
+        },
+        {
+          q: "Dalam sebuah kantong terdapat 5 kelereng merah, 4 kelereng kuning, dan 3 kelereng hijau. Diambil 3 kelereng sekaligus secara acak. Peluang terambil ketiganya berwarna sama adalah...",
+          options: ["1/44", "3/44", "15/220", "1/22", "7/110"],
+          correctIndex: 2,
+          explanation: "n(S) = 12C3 = 220. Ketiganya sama = 5C3 + 4C3 + 3C3 = 10 + 4 + 1 = 15. Jadi P = 15/220 (atau 3/44)."
+        },
+        {
+          q: "Peluang Aryasatya memecahkan sandi loker adalah 2/5, sedangkan peluang Agoy memecahkannya adalah 3/4. Jika keduanya mencoba secara independen, peluang sandi tersebut berhasil dipecahkan oleh setidaknya salah satu dari mereka adalah...",
+          options: ["3/10", "17/20", "19/20", "11/20", "13/20"],
+          correctIndex: 1,
+          explanation: "Gunakan komplemen (keduanya gagal): P(Gagal semua) = (1 - 2/5) × (1 - 3/4) = (3/5) × (1/4) = 3/20. Maka P(Minimal 1 berhasil) = 1 - 3/20 = 17/20."
+        },
+        {
+          q: "Dari 10 kartu bernomor 1 sampai 10 diambil 2 kartu sekaligus secara acak. Peluang terambil kedua kartu bernomor ganjil adalah...",
+          options: ["1/5", "2/9", "1/4", "5/18", "1/3"],
+          correctIndex: 1,
+          explanation: "Nomor ganjil ada 5 ({1,3,5,7,9}). n(S) = 10C2 = 45. n(2 ganjil) = 5C2 = 10. Peluang = 10/45 = 2/9."
+        },
+        {
+          q: "Sebuah kotak berisi 4 bola putih dan 5 bola hitam. Diambil 2 bola satu per satu TANPA pengembalian. Peluang terambil bola pertama putih dan bola kedua hitam adalah...",
+          options: ["5/18", "20/81", "4/9", "5/9", "1/2"],
+          correctIndex: 0,
+          explanation: "P(Putih ke-1) = 4/9. Tersisa 8 bola dengan 5 hitam, maka P(Hitam ke-2) = 5/8. Peluang = (4/9) × (5/8) = 20/72 = 5/18."
+        },
+        {
+          q: "Dua dadu dilemparkan bersamaan sebanyak 144 kali. Frekuensi harapan munculnya hasil kali kedua mata dadu merupakan bilangan kuadrat sempurna adalah...",
+          options: ["24 kali", "28 kali", "32 kali", "36 kali", "40 kali"],
+          correctIndex: 2,
+          explanation: "Hasil kali kuadrat sempurna (1, 4, 9, 16, 25, 36): kembar (6 pasang) ditambah (1,4) dan (4,1) = 8 pasang. P = 8/36 = 2/9. Fh = (2/9) × 144 = 32 kali."
+        },
+        {
+          q: "Empat keping uang logam dilemparkan bersamaan sekali. Peluang munculnya minimal 3 sisi Angka adalah...",
+          options: ["1/16", "3/16", "1/4", "5/16", "3/8"],
+          correctIndex: 3,
+          explanation: "n(S) = 2⁴ = 16. Minimal 3 Angka = (3 Angka 1 Gambar) + (4 Angka) = 4C3 + 4C4 = 4 + 1 = 5. Jadi P = 5/16."
+        },
+        {
+          q: "Dalam suatu kelas terdapat 30 siswa. 18 siswa gemar Matematika, 15 siswa gemar Fisika, dan 8 siswa gemar keduanya. Jika dipilih 1 siswa secara acak, peluang terpilih siswa yang TIDAK gemar keduanya adalah...",
+          options: ["1/6", "1/5", "7/30", "3/10", "5/6"],
+          correctIndex: 0,
+          explanation: "Gemar MTK atau Fisika = 18 + 15 - 8 = 25 siswa. Tidak gemar keduanya = 30 - 25 = 5 siswa. Peluang = 5/30 = 1/6."
+        },
+        {
+          q: "Dari huruf-huruf pada kata 'MATEMATIKA' dipilih 1 huruf secara acak. Peluang terpilih huruf M atau huruf A adalah...",
+          options: ["1/5", "3/10", "2/5", "1/2", "3/5"],
+          correctIndex: 3,
+          explanation: "Kata 'MATEMATIKA' punya 10 huruf. Huruf M ada 2, huruf A ada 3. Karena saling lepas, P(M ∪ A) = (2 + 3)/10 = 5/10 = 1/2."
+        },
+        {
+          q: "Tiga buah lampu dipilih secara acak dari 12 lampu yang 4 di antaranya rusak. Peluang terambilnya tepat 1 lampu rusak adalah...",
+          options: ["14/55", "28/55", "16/55", "32/55", "12/55"],
+          correctIndex: 1,
+          explanation: "4 rusak, 8 baik. n(S) = 12C3 = 220. 1 rusak & 2 baik = 4C1 × 8C2 = 4 × 28 = 112. Peluang = 112/220 = 28/55."
+        },
+        {
+          q: "Diketahui P(A) = 0,45, P(B) = 0,60, dan P(A ∪ B) = 0,85. Nilai dari P(A ∩ B) adalah...",
+          options: ["0,15", "0,20", "0,25", "0,30", "1,05"],
+          correctIndex: 1,
+          explanation: "P(A ∪ B) = P(A) + P(B) - P(A ∩ B) => 0,85 = 0,45 + 0,60 - P(A ∩ B) => P(A ∩ B) = 1,05 - 0,85 = 0,20."
+        },
+        {
+          q: "Sebuah password terdiri dari 2 huruf berbeda dari {A, B, C, D} diikuti 1 angka ganjil dari {1, 3, 5}. Jika ditebak 1 kali secara acak, peluang tebakan langsung benar adalah...",
+          options: ["1/12", "1/24", "1/36", "1/48", "1/60"],
+          correctIndex: 2,
+          explanation: "Banyak susunan 2 huruf berbeda = 4 × 3 = 12. Banyak pilihan angka ganjil = 3. Total ruang sampel n(S) = 12 × 3 = 36. Peluang benar = 1/36."
+        }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * 3. PROCEDURAL PIXEL ART ENGINE (SPRITES, PORTRAITS, TILES & ITEMS)
+     * =========================================================================
+     */
+    const TILE = 32;
+
+    const CHARACTER_DESIGNS = {
+      player: {
+        skin: '#f6c39b',
+        hair: '#1e1b18',
+        shirt: '#f8fafc',
+        pants: '#64748b',
+        accent: '#2563eb', // Selempang OSIS biru
+        accent2: '#facc15', // Pin kuning OSIS
+        glasses: false,
+        hijab: false,
+        apron: false,
+        mullet: false
+      },
+      pak_noadi: {
+        skin: '#eab38f',
+        hair: '#27272a',
+        shirt: '#92400e', // Kemeja batik cokelat hangat
+        pants: '#1e293b',
+        accent: '#f59e0b',
+        glasses: true,
+        hijab: false
+      },
+      guru_bk: {
+        skin: '#e5ae86',
+        hair: '#3f3f46',
+        shirt: '#a16207', // Seragam guru khaki
+        pants: '#422006',
+        accent: '#fef08a',
+        glasses: true,
+        hijab: false
+      },
+      bu_yossi: {
+        skin: '#f5c29b',
+        hair: '#1e3a8a',
+        shirt: '#0284c7',
+        pants: '#0f172a',
+        accent: '#bae6fd',
+        glasses: false,
+        hijab: true,
+        hijabColor: '#1d4ed8'
+      },
+      sirkel_1: {
+        skin: '#e0a982',
+        hair: '#18181b',
+        shirt: '#334155', // Jaket hoodie gelap
+        pants: '#475569',
+        accent: '#ef4444'
+      },
+      sirkel_2: {
+        skin: '#f1be97',
+        hair: '#451a03',
+        shirt: '#1e293b',
+        pants: '#64748b',
+        accent: '#38bdf8'
+      },
+      sirkel_3: {
+        skin: '#d99b72',
+        hair: '#09090b',
+        shirt: '#475569',
+        pants: '#334155',
+        accent: '#fbbf24'
+      },
+      bang_mullet: {
+        skin: '#e5a97e',
+        hair: '#111827',
+        shirt: '#16a34a',
+        pants: '#1e293b',
+        accent: '#f8fafc',
+        apron: true,
+        apronColor: '#f8fafc',
+        mullet: true
+      },
+      mamih: {
+        skin: '#f5c49e',
+        hair: '#7c2d12',
+        shirt: '#db2777',
+        pants: '#1f2937',
+        accent: '#fde047',
+        hijab: true,
+        hijabColor: '#be185d',
+        apron: true,
+        apronColor: '#fef3c7'
+      },
+      bunda: {
+        skin: '#eab28a',
+        hair: '#1f2937',
+        shirt: '#ea580c',
+        pants: '#1e293b',
+        accent: '#fef08a',
+        hijab: true,
+        hijabColor: '#c2410c',
+        apron: true,
+        apronColor: '#ffffff'
+      },
+      aryasatya: {
+        skin: '#eec09b',
+        hair: '#1e1b18',
+        shirt: '#e2e8f0', // Seragam agak kusut
+        pants: '#475569',
+        accent: '#dc2626',
+        messyHair: true
+      },
+      agoy: {
+        skin: '#dba076',
+        hair: '#3b2314',
+        shirt: '#cbd5e1',
+        pants: '#334155',
+        accent: '#7c3aed',
+        cap: true
+      }
+    };
+
+    function drawPixelCharacter(ctx, x, y, designKey, dir = 'down', frame = 0, scale = 2) {
+      const d = CHARACTER_DESIGNS[designKey] || CHARACTER_DESIGNS.player;
+      const p = (px, py, pw, ph, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x + px * scale), Math.round(y + py * scale), Math.round(pw * scale), Math.round(ph * scale));
+      };
+
+      const bob = frame === 1 ? -1 : 0;
+      const leftLegY = frame === 1 ? 13 : 12;
+      const rightLegY = frame === 1 ? 12 : 13;
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.32)';
+      ctx.beginPath();
+      ctx.ellipse(x + 8 * scale, y + 15 * scale, 5.5 * scale, 2.2 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mullet back hair
+      if (d.mullet) {
+        p(3, 4 + bob, 10, 7, d.hair);
+      }
+
+      // Legs & Shoes
+      p(5, leftLegY, 2, 3, d.pants);
+      p(9, rightLegY, 2, 3, d.pants);
+      p(5, leftLegY + 2, 2, 1, '#090d16');
+      p(9, rightLegY + 2, 2, 1, '#090d16');
+
+      // Torso
+      p(4, 7 + bob, 8, 5, d.shirt);
+
+      // OSIS Sash or Tie
+      if (designKey === 'player') {
+        p(5, 7 + bob, 1, 5, d.accent);
+        p(6, 8 + bob, 1, 4, d.accent);
+        p(9, 8 + bob, 1, 1, d.accent2);
+      } else if (d.apron) {
+        p(5, 8 + bob, 6, 4, d.apronColor || '#fff');
+      } else if (d.accent) {
+        p(7, 7 + bob, 2, 4, d.accent);
+      }
+
+      // Arms
+      const armSwing = frame === 1 ? 1 : 0;
+      p(3, 7 + bob + armSwing, 1, 4, d.shirt);
+      p(12, 7 + bob + (1 - armSwing), 1, 4, d.shirt);
+      p(3, 10 + bob + armSwing, 1, 1, d.skin);
+      p(12, 10 + bob + (1 - armSwing), 1, 1, d.skin);
+
+      // Head / Hijab
+      if (d.hijab) {
+        p(4, 1 + bob, 8, 7, d.hijabColor || '#1d4ed8');
+        p(5, 2 + bob, 6, 4, d.skin);
+        p(4, 6 + bob, 8, 2, d.hijabColor || '#1d4ed8');
+      } else {
+        p(5, 2 + bob, 6, 5, d.skin);
+        // Hair top
+        p(4, 1 + bob, 8, 2, d.hair);
+        if (dir !== 'up') {
+          p(4, 2 + bob, 1, 3, d.hair);
+          p(11, 2 + bob, 1, 3, d.hair);
+        } else {
+          p(4, 2 + bob, 8, 4, d.hair);
+        }
+        if (d.messyHair) {
+          p(5, 0 + bob, 2, 1, d.hair);
+          p(9, 0 + bob, 2, 1, d.hair);
+        }
+        if (d.cap) {
+          p(4, 1 + bob, 8, 2, '#dc2626');
+          p(5, 2 + bob, 7, 1, '#f8fafc');
+        }
+      }
+
+      // Face details based on direction
+      if (dir !== 'up') {
+        const eyeOffsetX = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+        p(6 + eyeOffsetX, 4 + bob, 1, 1, '#0f172a');
+        p(9 + eyeOffsetX, 4 + bob, 1, 1, '#0f172a');
+        if (d.glasses) {
+          p(5 + eyeOffsetX, 4 + bob, 3, 1, '#38bdf8');
+          p(8 + eyeOffsetX, 4 + bob, 3, 1, '#38bdf8');
+        }
+      }
+    }
+
+    function renderPortrait(canvasEl, designKey) {
+      const ctx = canvasEl.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      // Subtle grid backdrop
+      ctx.fillStyle = '#0d1b36';
+      ctx.fillRect(0, 0, 32, 32);
+      ctx.strokeStyle = 'rgba(96,165,250,0.18)';
+      ctx.strokeRect(0.5, 0.5, 31, 31);
+      drawPixelCharacter(ctx, 0, 2, designKey, 'down', 0, 2);
+    }
+
+    function renderTitlePreview() {
+      const c = document.getElementById('title-preview-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#0d1f3c';
+      ctx.fillRect(0, 0, c.width, c.height);
+      // Floor strip
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 54, c.width, 22);
+      // Draw lineup of characters
+      drawPixelCharacter(ctx, 18, 24, 'player', 'down', 0, 2.3);
+      drawPixelCharacter(ctx, 64, 24, 'pak_noadi', 'down', 0, 2.3);
+      drawPixelCharacter(ctx, 110, 24, 'bu_yossi', 'down', 0, 2.3);
+      drawPixelCharacter(ctx, 156, 24, 'aryasatya', 'down', 0, 2.3);
+      drawPixelCharacter(ctx, 196, 24, 'agoy', 'down', 0, 2.3);
+    }
+
+    /**
+     * =========================================================================
+     * 4. WORLD & 7 INTERCONNECTED ROOMS DEFINITION
+     * =========================================================================
+     * Map grid: 20 cols x 14 rows (640 x 448 virtual resolution)
+     */
+    const COLS = 20;
+    const ROWS = 14;
+
+    const ROOMS = {
+      kelas: {
+        id: 'kelas',
+        name: 'KELAS XII - MTK WAJIB',
+        floorStyle: 'classroom',
+        wallColor: '#334155',
+        wallTop: '#475569',
+        solids: [
+          // Whiteboard & Teacher desk
+          { x: 5, y: 1, w: 10, h: 1, type: 'whiteboard' },
+          { x: 12, y: 3, w: 3, h: 1, type: 'teacher_desk' },
+          // Student desks (3 cols x 3 rows)
+          { x: 3, y: 6, w: 3, h: 1, type: 'desk' },
+          { x: 8, y: 6, w: 3, h: 1, type: 'desk' },
+          { x: 14, y: 6, w: 3, h: 1, type: 'desk' },
+          { x: 3, y: 9, w: 3, h: 1, type: 'desk' },
+          { x: 8, y: 9, w: 3, h: 1, type: 'desk' },
+          { x: 14, y: 9, w: 3, h: 1, type: 'desk' },
+          { x: 1, y: 1, w: 1, h: 2, type: 'bookshelf' },
+          { x: 18, y: 1, w: 1, h: 2, type: 'plant' }
+        ],
+        portals: [
+          { x: 9, y: 13, w: 2, h: 1, targetRoom: 'koridor', targetX: 4 * 32 + 16, targetY: 2 * 32 + 16, label: 'KE KORIDOR ▼' }
+        ],
+        props: [
+          { x: 5, y: 4, w: 2, h: 1, type: 'board_interact', id: 'papan_mtk' }
+        ]
+      },
+
+      koridor: {
+        id: 'koridor',
+        name: 'KORIDOR & AREA PIKET',
+        floorStyle: 'corridor',
+        wallColor: '#1e3a5f',
+        wallTop: '#2b5282',
+        solids: [
+          // Lockers & Mading
+          { x: 1, y: 1, w: 2, h: 1, type: 'locker' },
+          { x: 7, y: 1, w: 4, h: 1, type: 'mading' },
+          { x: 17, y: 1, w: 2, h: 1, type: 'locker' },
+          // Meja Piket Bu Yossi
+          { x: 8, y: 5, w: 4, h: 1, type: 'piket_desk' },
+          { x: 1, y: 11, w: 1, h: 2, type: 'plant' },
+          { x: 18, y: 11, w: 1, h: 2, type: 'plant' }
+        ],
+        portals: [
+          { x: 4, y: 0, w: 2, h: 1, targetRoom: 'kelas', targetX: 9.5 * 32, targetY: 11.5 * 32, label: 'KELAS MTK ▲' },
+          { x: 14, y: 0, w: 2, h: 1, targetRoom: 'guru', targetX: 9.5 * 32, targetY: 11.5 * 32, label: 'RUANG GURU ▲' },
+          { x: 0, y: 6, w: 1, h: 2, targetRoom: 'pisman', targetX: 17.5 * 32, targetY: 6.5 * 32, label: '◀ R. PISMAN' },
+          { x: 19, y: 6, w: 1, h: 2, targetRoom: 'kantin', targetX: 2 * 32, targetY: 6.5 * 32, label: 'KANTIN ▶' },
+          { x: 5, y: 13, w: 2, h: 1, targetRoom: 'parkiran', targetX: 9.5 * 32, targetY: 2 * 32, label: 'PARKIRAN ▼' },
+          { x: 13, y: 13, w: 2, h: 1, targetRoom: 'konfrontasi', targetX: 9.5 * 32, targetY: 2 * 32, label: 'BELAKANG SEKOLAH ▼' }
+        ],
+        props: []
+      },
+
+      guru: {
+        id: 'guru',
+        name: 'RUANG GURU & BK',
+        floorStyle: 'wood',
+        wallColor: '#422006',
+        wallTop: '#713f12',
+        solids: [
+          { x: 2, y: 1, w: 4, h: 1, type: 'bookshelf' },
+          { x: 14, y: 1, w: 4, h: 1, type: 'bookshelf' },
+          { x: 3, y: 4, w: 3, h: 1, type: 'teacher_desk' },
+          { x: 14, y: 4, w: 3, h: 1, type: 'teacher_desk' },
+          { x: 8, y: 5, w: 4, h: 1, type: 'bk_desk' },
+          { x: 3, y: 8, w: 3, h: 1, type: 'teacher_desk' },
+          { x: 14, y: 8, w: 3, h: 1, type: 'teacher_desk' },
+          { x: 1, y: 11, w: 1, h: 2, type: 'plant' },
+          { x: 18, y: 11, w: 1, h: 2, type: 'plant' }
+        ],
+        portals: [
+          { x: 9, y: 13, w: 2, h: 1, targetRoom: 'koridor', targetX: 14.5 * 32, targetY: 2 * 32, label: 'KE KORIDOR ▼' }
+        ],
+        props: []
+      },
+
+      pisman: {
+        id: 'pisman',
+        name: 'RUANG EKSKUL PISMAN',
+        floorStyle: 'carpet',
+        wallColor: '#064e3b',
+        wallTop: '#047857',
+        solids: [
+          { x: 2, y: 1, w: 5, h: 1, type: 'kitab_shelf' },
+          { x: 8, y: 1, w: 4, h: 1, type: 'pisman_board' },
+          { x: 13, y: 1, w: 5, h: 1, type: 'kitab_shelf' },
+          { x: 2, y: 10, w: 3, h: 1, type: 'low_table' }
+        ],
+        portals: [
+          { x: 19, y: 6, w: 1, h: 2, targetRoom: 'koridor', targetX: 2 * 32, targetY: 6.5 * 32, label: 'KORIDOR ▶' }
+        ],
+        props: [
+          { x: 8, y: 6, w: 4, h: 3, type: 'trash_pile', id: 'sampah_pisman' }
+        ]
+      },
+
+      kantin: {
+        id: 'kantin',
+        name: 'KANTIN SMAN 2 TANGERANG',
+        floorStyle: 'canteen',
+        wallColor: '#7c2d12',
+        wallTop: '#9a3412',
+        solids: [
+          // 3 Vendor Stalls along the top
+          { x: 2, y: 2, w: 4, h: 2, type: 'stall_bakso' },
+          { x: 8, y: 2, w: 4, h: 2, type: 'stall_kebab' },
+          { x: 14, y: 2, w: 4, h: 2, type: 'stall_geprek' },
+          // Canteen dining tables
+          { x: 4, y: 9, w: 4, h: 1, type: 'canteen_table' },
+          { x: 12, y: 9, w: 4, h: 1, type: 'canteen_table' },
+          { x: 4, y: 11, w: 4, h: 1, type: 'canteen_table' },
+          { x: 12, y: 11, w: 4, h: 1, type: 'canteen_table' }
+        ],
+        portals: [
+          { x: 0, y: 6, w: 1, h: 2, targetRoom: 'koridor', targetX: 17.5 * 32, targetY: 6.5 * 32, label: '◀ KORIDOR' }
+        ],
+        props: []
+      },
+
+      parkiran: {
+        id: 'parkiran',
+        name: 'PARKIRAN MOTOR SISWA',
+        floorStyle: 'asphalt',
+        wallColor: '#334155',
+        wallTop: '#475569',
+        solids: [
+          // Parked motorcycles rows
+          { x: 2, y: 3, w: 2, h: 2, type: 'moto_red' },
+          { x: 5, y: 3, w: 2, h: 2, type: 'moto_blue' },
+          { x: 13, y: 3, w: 2, h: 2, type: 'moto_black' },
+          { x: 16, y: 3, w: 2, h: 2, type: 'moto_yellow' },
+          { x: 2, y: 9, w: 2, h: 2, type: 'moto_blue' },
+          { x: 5, y: 9, w: 2, h: 2, type: 'moto_black' },
+          { x: 13, y: 9, w: 2, h: 2, type: 'moto_red' },
+          { x: 16, y: 9, w: 2, h: 2, type: 'moto_blue' }
+        ],
+        portals: [
+          { x: 9, y: 0, w: 2, h: 1, targetRoom: 'koridor', targetX: 5.5 * 32, targetY: 11.5 * 32, label: 'KE KORIDOR ▲' }
+        ],
+        props: []
+      },
+
+      konfrontasi: {
+        id: 'konfrontasi',
+        name: 'AREA BELAKANG SEKOLAH (TKP)',
+        floorStyle: 'courtyard',
+        wallColor: '#1e293b',
+        wallTop: '#334155',
+        solids: [
+          { x: 2, y: 2, w: 2, h: 2, type: 'bush' },
+          { x: 16, y: 2, w: 2, h: 2, type: 'bush' },
+          { x: 2, y: 10, w: 3, h: 1, type: 'bench' },
+          { x: 15, y: 10, w: 3, h: 1, type: 'bench' },
+          { x: 16, y: 5, w: 2, h: 2, type: 'trash_bin_big' }
+        ],
+        portals: [
+          { x: 9, y: 0, w: 2, h: 1, targetRoom: 'koridor', targetX: 13.5 * 32, targetY: 11.5 * 32, label: 'KE KORIDOR ▲' }
+        ],
+        props: []
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 5. GAME STATE & STORY PROGRESSION ENGINE
+     * =========================================================================
+     * Story Stages (state.stage):
+     * 0: Start in Kelas MTK. Need to talk to Pak Noadi (Babak 1).
+     * 1: Learned Peluang + got Notebook. School bell rang. Go to Ruang Guru & talk to Guru BK (Babak 2).
+     * 2: Guru BK assigned the Pisman trash case. Need to ask Guru Piket Bu Yossi in Koridor (Babak 3).
+     * 3: Bu Yossi gave clue about Sirkel Anak Parkiran. Go to Parkiran Motor & talk to them (Babak 4).
+     * 4: Sirkel Parkiran demands 3 canteen foods (Bakso Bang Mullet, Kebab Mamih, Ayam Geprek Bunda) (Babak 5).
+     * 5: All 3 foods collected! Return to Sirkel Anak Parkiran (Babak 6).
+     * 6: Sirkel Parkiran revealed Aryasatya & Agoy at Area Belakang Sekolah (Konfrontasi) (Babak 7).
+     * 7: Case Solved! Aryasatya & Agoy surrendered and cleaned Ruang Pisman.
+     */
+    const state = {
+      started: false,
+      stage: 0,
+      room: 'kelas',
+      player: {
+        x: 6 * 32 + 16,
+        y: 8 * 32 + 16,
+        dir: 'up',
+        frame: 0,
+        animTimer: 0,
+        speed: 145
+      },
+      items: {
+        bakso: false,
+        kebab: false,
+        geprek: false
+      },
+      itemsDelivered: false,
+      inspectedTrash: false,
+      notebookUnlocked: false,
+      stats: {
+        totalAnswered: 0,
+        totalCorrect: 0
+      },
+      dialogue: {
+        active: false,
+        lines: [],
+        index: 0,
+        charIndex: 0,
+        timer: 0,
+        onComplete: null
+      },
+      quiz: {
+        active: false,
+        npcId: '',
+        title: '',
+        difficulty: 'mudah',
+        questions: [],
+        currentIndex: 0,
+        correctCount: 0,
+        answered: false,
+        onPass: null
+      }
+    };
+
+    const NPCS = [
+      {
+        id: 'pak_noadi',
+        name: 'Pak Noadi',
+        role: 'Guru Matematika Wajib',
+        room: 'kelas',
+        x: 13 * 32 + 16,
+        y: 2 * 32 + 16,
+        dir: 'down',
+        design: 'pak_noadi',
+        hasExclamation: () => state.stage === 0
+      },
+      {
+        id: 'guru_bk',
+        name: 'Guru BK',
+        role: 'Bimbingan & Konseling SMAN 2',
+        room: 'guru',
+        x: 9 * 32 + 16,
+        y: 4 * 32 + 16,
+        dir: 'down',
+        design: 'guru_bk',
+        hasExclamation: () => state.stage === 1
+      },
+      {
+        id: 'bu_yossi',
+        name: 'Bu Yossi',
+        role: 'Guru Piket SMAN 2 Tangerang',
+        room: 'koridor',
+        x: 9 * 32 + 16,
+        y: 4 * 32 + 16,
+        dir: 'down',
+        design: 'bu_yossi',
+        hasExclamation: () => state.stage === 2
+      },
+      {
+        id: 'bang_mullet',
+        name: 'Bang Mullet',
+        role: 'Penjual Bakso Legendaris',
+        room: 'kantin',
+        x: 3 * 32 + 16,
+        y: 4 * 32 + 14,
+        dir: 'down',
+        design: 'bang_mullet',
+        hasExclamation: () => state.stage === 4 && !state.items.bakso
+      },
+      {
+        id: 'mamih',
+        name: 'Mamih',
+        role: 'Penjual Kebab Spesial',
+        room: 'kantin',
+        x: 9 * 32 + 16,
+        y: 4 * 32 + 14,
+        dir: 'down',
+        design: 'mamih',
+        hasExclamation: () => state.stage === 4 && !state.items.kebab
+      },
+      {
+        id: 'bunda',
+        name: 'Bunda',
+        role: 'Penjual Ayam Geprek Pedas',
+        room: 'kantin',
+        x: 15 * 32 + 16,
+        y: 4 * 32 + 14,
+        dir: 'down',
+        design: 'bunda',
+        hasExclamation: () => state.stage === 4 && !state.items.geprek
+      },
+      {
+        id: 'sirkel_parkiran',
+        name: 'Sirkel Anak Parkiran',
+        role: 'Geng Nongkrong Parkiran Motor',
+        room: 'parkiran',
+        x: 9 * 32 + 16,
+        y: 6 * 32 + 16,
+        dir: 'down',
+        design: 'sirkel_1',
+        hasExclamation: () => state.stage === 3 || state.stage === 5
+      },
+      {
+        id: 'sirkel_mate_1',
+        name: 'Anggota Sirkel',
+        role: 'Anak Parkiran',
+        room: 'parkiran',
+        x: 8 * 32 + 12,
+        y: 6 * 32 + 22,
+        dir: 'right',
+        design: 'sirkel_2',
+        decorative: true,
+        parentId: 'sirkel_parkiran'
+      },
+      {
+        id: 'sirkel_mate_2',
+        name: 'Anggota Sirkel',
+        role: 'Anak Parkiran',
+        room: 'parkiran',
+        x: 10 * 32 + 20,
+        y: 6 * 32 + 22,
+        dir: 'left',
+        design: 'sirkel_3',
+        decorative: true,
+        parentId: 'sirkel_parkiran'
+      },
+      {
+        id: 'aryasatya',
+        name: 'Aryasatya',
+        role: 'Pelaku Misterius #1',
+        room: 'konfrontasi',
+        x: 8 * 32 + 16,
+        y: 6 * 32 + 16,
+        dir: 'down',
+        design: 'aryasatya',
+        visible: () => state.stage >= 6,
+        hasExclamation: () => state.stage === 6
+      },
+      {
+        id: 'agoy',
+        name: 'Agoy',
+        role: 'Pelaku Misterius #2',
+        room: 'konfrontasi',
+        x: 10 * 32 + 16,
+        y: 6 * 32 + 16,
+        dir: 'down',
+        design: 'agoy',
+        visible: () => state.stage >= 6,
+        hasExclamation: () => state.stage === 6
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 6. UI UPDATERS & DIALOGUE / QUIZ CONTROLLERS
+     * =========================================================================
+     */
+    function updateHUD() {
+      const roomObj = ROOMS[state.room];
+      document.getElementById('hud-room-name').textContent = roomObj.name;
+
+      const questMap = {
+        0: 'Temui Pak Noadi di depan kelas untuk pelajaran Peluang.',
+        1: 'Bel pulang berbunyi! Pergi ke Ruang Guru menemui Guru BK.',
+        2: 'Tanya Guru Piket (Bu Yossi) di Koridor soal jam KBM terakhir.',
+        3: 'Selidiki Sirkel Anak Parkiran di Parkiran Motor.',
+        4: `Kumpulkan 3 makanan Kantin untuk Sirkel Parkiran (${countItems()}/3).`,
+        5: 'Semua makanan terkumpul! Kembali ke Sirkel Anak Parkiran.',
+        6: 'Hadapi Aryasatya & Agoy di Area Belakang Sekolah (Konfrontasi)!',
+        7: 'Kasus terpecahkan! Ruang Pisman kembali bersih & tertib.'
+      };
+      document.getElementById('hud-quest-text').textContent = questMap[state.stage] || '';
+
+      // Update inventory slots
+      updateSlot('slot-bakso', state.items.bakso, '🍜 Bakso Bang Mullet');
+      updateSlot('slot-kebab', state.items.kebab, '🌯 Kebab Mamih');
+      updateSlot('slot-geprek', state.items.geprek, '🍗 Ayam Geprek Bunda');
+
+      // Update mini accuracy
+      const mini = document.getElementById('hud-score-mini');
+      if (state.stats.totalAnswered > 0) {
+        const acc = Math.round((state.stats.totalCorrect / state.stats.totalAnswered) * 100);
+        mini.textContent = `Akurasi: ${acc}% (${state.stats.totalCorrect}/${state.stats.totalAnswered})`;
+      } else {
+        mini.textContent = 'Akurasi: -';
+      }
+    }
+
+    function updateSlot(elId, owned, label) {
+      const el = document.getElementById(elId);
+      el.classList.remove('owned', 'delivered');
+      if (state.itemsDelivered) {
+        el.classList.add('delivered');
+        el.textContent = `✔ ${label.slice(2)}`;
+      } else if (owned) {
+        el.classList.add('owned');
+        el.textContent = `✅ ${label.slice(2)}`;
+      } else {
+        el.textContent = label;
+      }
+    }
+
+    function countItems() {
+      return (state.items.bakso ? 1 : 0) + (state.items.kebab ? 1 : 0) + (state.items.geprek ? 1 : 0);
+    }
+
+    function showRoomToast(text) {
+      const toast = document.getElementById('room-toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2100);
+    }
+
+    function showCenterBanner(text, duration = 2600) {
+      const b = document.getElementById('center-banner');
+      b.textContent = text;
+      b.style.display = 'block';
+      clearTimeout(b._timer);
+      b._timer = setTimeout(() => {
+        b.style.display = 'none';
+      }, duration);
+    }
+
+    // Dialogue System
+    function startDialogue(lines, onComplete = null) {
+      state.dialogue.active = true;
+      state.dialogue.lines = lines;
+      state.dialogue.index = 0;
+      state.dialogue.charIndex = 0;
+      state.dialogue.timer = 0;
+      state.dialogue.onComplete = onComplete;
+
+      const box = document.getElementById('dialogue-box');
+      box.style.display = 'flex';
+      renderCurrentDialogueLine();
+    }
+
+    function renderCurrentDialogueLine() {
+      const line = state.dialogue.lines[state.dialogue.index];
+      if (!line) return;
+      document.getElementById('speaker-name').textContent = line.speaker;
+      document.getElementById('dialogue-role').textContent = line.role || '';
+      renderPortrait(document.getElementById('dialogue-portrait'), line.portrait || 'player');
+      document.getElementById('dialogue-text').textContent = '';
+    }
+
+    function advanceDialogue() {
+      if (!state.dialogue.active) return;
+      const line = state.dialogue.lines[state.dialogue.index];
+      if (state.dialogue.charIndex < line.text.length) {
+        // Finish typing immediately
+        state.dialogue.charIndex = line.text.length;
+        document.getElementById('dialogue-text').textContent = line.text;
+        return;
+      }
+
+      state.dialogue.index++;
+      if (state.dialogue.index < state.dialogue.lines.length) {
+        state.dialogue.charIndex = 0;
+        renderCurrentDialogueLine();
+      } else {
+        // End dialogue
+        state.dialogue.active = false;
+        document.getElementById('dialogue-box').style.display = 'none';
+        const cb = state.dialogue.onComplete;
+        state.dialogue.onComplete = null;
+        if (cb) cb();
+      }
+    }
+
+    document.getElementById('dialogue-box').addEventListener('click', () => {
+      advanceDialogue();
+    });
+
+    // Notebook Modal
+    function openNotebook(showIntroAlert = false) {
+      const modal = document.getElementById('modal-notebook');
+      const alertBox = document.getElementById('notebook-intro-alert');
+      alertBox.style.display = showIntroAlert ? 'block' : 'none';
+      modal.classList.add('open');
+      sfx.blip(640);
+    }
+
+    function closeNotebook() {
+      document.getElementById('modal-notebook').classList.remove('open');
+      sfx.blip(420);
+    }
+
+    document.getElementById('btn-notebook').addEventListener('click', () => openNotebook(false));
+    document.getElementById('btn-quiz-notebook').addEventListener('click', () => openNotebook(false));
+    document.getElementById('btn-close-notebook').addEventListener('click', closeNotebook);
+
+    document.querySelectorAll('.nb-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.nb-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.nb-section').forEach(s => s.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+        sfx.blip(580);
+      });
+    });
+
+    /**
+     * =========================================================================
+     * 7. QUIZ ENGINE (SHUFFLED QUESTIONS, 5 OPTIONS A-E, EXPLANATIONS, 80% PASS)
+     * =========================================================================
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz({ npcId, title, difficulty, count, onPass }) {
+      const pool = QUESTION_BANK[difficulty] || QUESTION_BANK.mudah;
+      const selected = shuffleArray(pool).slice(0, count);
+
+      state.quiz = {
+        active: true,
+        npcId,
+        title,
+        difficulty,
+        questions: selected,
+        currentIndex: 0,
+        correctCount: 0,
+        answered: false,
+        onPass
+      };
+
+      const badge = document.getElementById('quiz-diff-badge');
+      badge.textContent = difficulty.toUpperCase();
+      badge.className = 'diff-badge diff-' + difficulty;
+
+      document.getElementById('quiz-npc-title').textContent = title;
+      document.getElementById('modal-quiz').classList.add('open');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const qObj = state.quiz.questions[state.quiz.currentIndex];
+      const total = state.quiz.questions.length;
+      state.quiz.answered = false;
+
+      document.getElementById('quiz-progress-text').textContent =
+        `Soal ${state.quiz.currentIndex + 1} dari ${total} • Syarat Lulus: Akurasi Minimal 80%`;
+      document.getElementById('quiz-question').textContent = qObj.q;
+      document.getElementById('quiz-live-score').textContent =
+        `Skor Sementara: ${state.quiz.correctCount} / ${state.quiz.currentIndex}`;
+
+      const expBox = document.getElementById('quiz-explanation');
+      expBox.classList.remove('show');
+      document.getElementById('btn-quiz-next').style.display = 'none';
+
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option-btn';
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => handleQuizAnswer(idx));
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function handleQuizAnswer(selectedIndex) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+
+      const qObj = state.quiz.questions[state.quiz.currentIndex];
+      const isCorrect = selectedIndex === qObj.correctIndex;
+
+      state.stats.totalAnswered++;
+      if (isCorrect) {
+        state.quiz.correctCount++;
+        state.stats.totalCorrect++;
+        sfx.correct();
+      } else {
+        sfx.wrong();
+      }
+      updateHUD();
+
+      const buttons = document.querySelectorAll('#quiz-options .quiz-option-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qObj.correctIndex) {
+          btn.classList.add('correct');
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      const statusEl = document.getElementById('quiz-feedback-status');
+      const expEl = document.getElementById('quiz-explanation');
+      const bodyEl = document.getElementById('quiz-explanation-body');
+
+      if (isCorrect) {
+        statusEl.textContent = '✅ JAWABAN BENAR!';
+        statusEl.style.color = '#34d399';
+        expEl.style.borderColor = '#34d399';
+      } else {
+        const correctLetter = ['A', 'B', 'C', 'D', 'E'][qObj.correctIndex];
+        statusEl.textContent = `❌ KURANG TEPAT! (Jawaban Benar: ${correctLetter})`;
+        statusEl.style.color = '#f87171';
+        expEl.style.borderColor = '#f87171';
+      }
+
+      bodyEl.textContent = 'Pembahasan: ' + qObj.explanation;
+      expEl.classList.add('show');
+
+      document.getElementById('quiz-live-score').textContent =
+        `Skor Sementara: ${state.quiz.correctCount} / ${state.quiz.currentIndex + 1}`;
+
+      const nextBtn = document.getElementById('btn-quiz-next');
+      const isLast = state.quiz.currentIndex === state.quiz.questions.length - 1;
+      nextBtn.textContent = isLast ? 'LIHAT HASIL TANTANGAN ▶' : 'SOAL BERIKUTNYA ▶';
+      nextBtn.style.display = 'inline-flex';
+    }
+
+    document.getElementById('btn-quiz-next').addEventListener('click', () => {
+      if (state.quiz.currentIndex < state.quiz.questions.length - 1) {
+        state.quiz.currentIndex++;
+        renderQuizQuestion();
+      } else {
+        finishQuiz();
+      }
+    });
+
+    function finishQuiz() {
+      document.getElementById('modal-quiz').classList.remove('open');
+      state.quiz.active = false;
+
+      const total = state.quiz.questions.length;
+      const correct = state.quiz.correctCount;
+      const accuracy = Math.round((correct / total) * 100);
+      const passed = accuracy >= 80;
+
+      const resModal = document.getElementById('modal-quiz-result');
+      const titleEl = document.getElementById('qres-title');
+      const pctEl = document.getElementById('qres-percent');
+      const msgEl = document.getElementById('qres-message');
+      const retryBtn = document.getElementById('btn-qres-retry');
+      const contBtn = document.getElementById('btn-qres-continue');
+
+      pctEl.textContent = `${accuracy}% (${correct}/${total})`;
+
+      if (passed) {
+        titleEl.textContent = '🎉 TANTANGAN BERHASIL!';
+        titleEl.style.color = '#34d399';
+        pctEl.style.color = '#34d399';
+        msgEl.textContent = `Hebat! Akurasimu mencapai ${accuracy}% (memenuhi syarat minimal 80%).`;
+        retryBtn.style.display = 'none';
+        contBtn.textContent = 'LANJUTKAN CERITA ▶';
+        contBtn.onclick = () => {
+          resModal.classList.remove('open');
+          if (state.quiz.onPass) state.quiz.onPass();
+        };
+      } else {
+        titleEl.textContent = '⚠️ BELUM MEMENUHI SYARAT';
+        titleEl.style.color = '#f87171';
+        pctEl.style.color = '#f87171';
+        msgEl.textContent = `Akurasimu baru ${accuracy}%. Dibutuhkan akurasi minimal 80% untuk lulus. Buka Buku Catatan (B) jika perlu lalu coba lagi!`;
+        retryBtn.style.display = 'inline-flex';
+        retryBtn.onclick = () => {
+          resModal.classList.remove('open');
+          startQuiz({
+            npcId: state.quiz.npcId,
+            title: state.quiz.title,
+            difficulty: state.quiz.difficulty,
+            count: total,
+            onPass: state.quiz.onPass
+          });
+        };
+        contBtn.textContent = 'TUTUP DULU';
+        contBtn.onclick = () => {
+          resModal.classList.remove('open');
+        };
+      }
+
+      resModal.classList.add('open');
+    }
+
+    /**
+     * =========================================================================
+     * 8. STORY INTERACTIONS (BABAK 1 TO BABAK 7)
+     * =========================================================================
+     */
+    function interactWithNPC(npcId) {
+      if (npcId === 'sirkel_mate_1' || npcId === 'sirkel_mate_2') {
+        npcId = 'sirkel_parkiran';
+      }
+
+      // --- BABAK 1: PAK NOADI ---
+      if (npcId === 'pak_noadi') {
+        if (state.stage === 0) {
+          startDialogue([
+            {
+              speaker: 'Pak Noadi',
+              role: 'Guru Matematika Wajib',
+              portrait: 'pak_noadi',
+              text: 'Selamat pagi anak-anak SMAN 2 Tangerang! Hari ini kita mendalami materi PELUANG: Ruang Sampel (S), Titik Sampel n(S), Nilai Peluang P(A), dan Frekuensi Harapan (Fh).'
+            },
+            {
+              speaker: 'Pak Noadi',
+              role: 'Guru Matematika Wajib',
+              portrait: 'pak_noadi',
+              text: 'Ingat rumus intinya: P(A) = n(A) / n(S), nilai peluang selalu 0 ≤ P(A) ≤ 1, peluang komplemen P(Aᶜ) = 1 - P(A), dan Frekuensi Harapan Fh = P(A) × n.'
+            },
+            {
+              speaker: 'Pak Noadi',
+              role: 'Guru Matematika Wajib',
+              portrait: 'pak_noadi',
+              text: 'Bapak sudah merangkum semuanya ke dalam BUKU CATATAN khusus untukmu. Kamu bisa membukanya kapan saja lewat tombol [B] atau tombol CATATAN di atas!'
+            },
+            {
+              speaker: 'Siswa OSIS (Kamu)',
+              role: 'Pengurus OSIS SMAN 2',
+              portrait: 'player',
+              text: 'Siap, Pak Noadi! Terima kasih atas Buku Catatannya. Akan saya pelajari baik-baik.'
+            },
+            {
+              speaker: 'Sistem Sekolah',
+              role: 'Pengumuman SMAN 2 Tangerang',
+              portrait: 'pak_noadi',
+              text: '♪ TENG... NONG... NENG... NONG... ♪\nBel tanda jam pelajaran terakhir telah berbunyi! Segera menuju Ruang Guru untuk menemui Guru BK.'
+            }
+          ], () => {
+            sfx.bell();
+            state.stage = 1;
+            state.notebookUnlocked = true;
+            updateHUD();
+            openNotebook(true);
+          });
+        } else {
+          startDialogue([
+            {
+              speaker: 'Pak Noadi',
+              role: 'Guru Matematika Wajib',
+              portrait: 'pak_noadi',
+              text: 'Gunakan logika Peluang dan jangan ragu membuka Buku Catatanmu saat menyelidiki kasus di sekolah ya, Nak!'
+            }
+          ]);
+        }
+        return;
+      }
+
+      // --- BABAK 2: GURU BK ---
+      if (npcId === 'guru_bk') {
+        if (state.stage === 0) {
+          startDialogue([
+            {
+              speaker: 'Guru BK',
+              role: 'Bimbingan & Konseling',
+              portrait: 'guru_bk',
+              text: 'Selesaikan dulu pelajaran Matematika Wajib bersama Pak Noadi di kelas sebelum menerima tugas penyelidikan.'
+            }
+          ]);
+        } else if (state.stage === 1) {
+          startDialogue([
+            {
+              speaker: 'Guru BK',
+              role: 'Bimbingan & Konseling',
+              portrait: 'guru_bk',
+              text: 'Syukurlah kamu cepat datang! Bapak mendapat laporan serius: ada oknum yang berbuat zholim membuang sampah makanan dalam jumlah banyak di Ruang Ekskul Pisman (Pengkajian Islam)!'
+            },
+            {
+              speaker: 'Guru BK',
+              role: 'Bimbingan & Konseling',
+              portrait: 'guru_bk',
+              text: 'Berdasarkan laporan pembina ekskul, kejadian itu berlangsung pada JAM KBM TERAKHIR. Sebagai perwakilan OSIS, Bapak tugaskan kamu menyelidiki kasus ini sampai pelakunya ditemukan!'
+            },
+            {
+              speaker: 'Siswa OSIS (Kamu)',
+              role: 'Pengurus OSIS SMAN 2',
+              portrait: 'player',
+              text: 'Siap, Pak! Saya akan memeriksa TKP di Ruang Pisman dan menanyai Guru Piket yang berjaga pada jam KBM terakhir.'
+            }
+          ], () => {
+            state.stage = 2;
+            updateHUD();
+            showCenterBanner('MISI BARU: TANYA BU YOSSI (GURU PIKET) DI KORIDOR!');
+          });
+        } else if (state.stage < 7) {
+          startDialogue([
+            {
+              speaker: 'Guru BK',
+              role: 'Bimbingan & Konseling',
+              portrait: 'guru_bk',
+              text: 'Coba tanyakan kepada Bu Yossi selaku Guru Piket di koridor depan. Beliau mencatat siapa saja yang keluar kelas pada jam KBM terakhir.'
+            }
+          ]);
+        } else {
+          startDialogue([
+            {
+              speaker: 'Guru BK',
+              role: 'Bimbingan & Konseling',
+              portrait: 'guru_bk',
+              text: 'Kerja luar biasa! Aryasatya dan Agoy sudah mengakui kesalahannya dan membersihkan Ruang Pisman. SMAN 2 Tangerang bangga padamu!'
+            }
+          ]);
+        }
+        return;
+      }
+
+      // --- BABAK 3: BU YOSSI (GURU PIKET) ---
+      if (npcId === 'bu_yossi') {
+        if (state.stage < 2) {
+          startDialogue([
+            {
+              speaker: 'Bu Yossi',
+              role: 'Guru Piket SMAN 2',
+              portrait: 'bu_yossi',
+              text: 'Halo Nak, Ibu sedang merekap absensi piket hari ini. Kalau ada urusan penting, temui Guru BK terlebih dahulu ya.'
+            }
+          ]);
+        } else if (state.stage === 2) {
+          startDialogue([
+            {
+              speaker: 'Siswa OSIS (Kamu)',
+              role: 'Pengurus OSIS SMAN 2',
+              portrait: 'player',
+              text: 'Permisi Bu Yossi, saya ditugaskan Guru BK menyelidiki pelaku pembuangan sampah di Ruang Pisman. Apakah Ibu melihat siswa yang keluar saat jam KBM terakhir?'
+            },
+            {
+              speaker: 'Bu Yossi',
+              role: 'Guru Piket SMAN 2',
+              portrait: 'bu_yossi',
+              text: 'Ibu memang melihat ada sekelompok siswa yang berkeliaran di dekat koridor saat jam KBM terakhir. Tapi Ibu ingin menguji dulu ketelitian analisismu dengan 5 soal Peluang dasar!'
+            },
+            {
+              speaker: 'Bu Yossi',
+              role: 'Guru Piket SMAN 2',
+              portrait: 'bu_yossi',
+              text: 'Jawab dengan akurasi minimal 80% (4 dari 5 soal benar), baru Ibu beritahu keberadaan mereka!'
+            }
+          ], () => {
+            startQuiz({
+              npcId: 'bu_yossi',
+              title: 'Uji Ketelitian Bu Yossi (Guru Piket)',
+              difficulty: 'mudah',
+              count: 5,
+              onPass: () => {
+                state.stage = 3;
+                updateHUD();
+                startDialogue([
+                  {
+                    speaker: 'Bu Yossi',
+                    role: 'Guru Piket SMAN 2',
+                    portrait: 'bu_yossi',
+                    text: 'Analisis yang sangat cermat! Pada jam KBM terakhir, Ibu melihat suatu SIRKEL ANAK keluar kelas dan berjalan ke arah PARKIRAN MOTOR.'
+                  },
+                  {
+                    speaker: 'Bu Yossi',
+                    role: 'Guru Piket SMAN 2',
+                    portrait: 'bu_yossi',
+                    text: 'Sekarang mereka masih nongkrong di Parkiran Motor. Coba kamu temui dan interogasi mereka!'
+                  }
+                ], () => {
+                  showCenterBanner('PETUNJUK BARU: PERGI KE PARKIRAN MOTOR!');
+                });
+              }
+            });
+          });
+        } else {
+          startDialogue([
+            {
+              speaker: 'Bu Yossi',
+              role: 'Guru Piket SMAN 2',
+              portrait: 'bu_yossi',
+              text: 'Sirkel anak yang Ibu lihat tadi sedang berkumpul di Parkiran Motor sebelah selatan koridor. Hati-hati saat menginterogasi mereka ya!'
+            }
+          ]);
+        }
+        return;
+      }
+
+      // --- BABAK 4 & 6: SIRKEL ANAK PARKIRAN ---
+      if (npcId === 'sirkel_parkiran') {
+        if (state.stage < 3) {
+          startDialogue([
+            {
+              speaker: 'Sirkel Anak Parkiran',
+              role: 'Siswa di Parkiran Motor',
+              portrait: 'sirkel_1',
+              text: 'Lagi santai nih bro di parkiran sambil nunggu gerbang sepi. Ada apa ya?'
+            }
+          ]);
+        } else if (state.stage === 3) {
+          startDialogue([
+            {
+              speaker: 'Siswa OSIS (Kamu)',
+              role: 'Pengurus OSIS SMAN 2',
+              portrait: 'player',
+              text: 'Permisi, menurut laporan Guru Piket kalian terlihat keluar kelas pada jam KBM terakhir. Apa kalian yang membuang sampah sembarangan di Ruang Pisman?'
+            },
+            {
+              speaker: 'Sirkel Anak Parkiran',
+              role: 'Siswa di Parkiran Motor',
+              portrait: 'sirkel_1',
+              text: 'Waduh, fitnah kejam tuh! Sumpah demi langit dan bumi bukan sirkel kami pelakunya! Kami tadi cuma ke toilet bareng, tapi kami memang lihat SIRKEL LAIN masuk bawa kresek sampah ke Ruang Pisman.'
+            },
+            {
+              speaker: 'Siswa OSIS (Kamu)',
+              role: 'Pengurus OSIS SMAN 2',
+              portrait: 'player',
+              text: 'Siapa sirkel lain yang kalian maksud? Tolong kasih tahu namanya demi kebaikan bersama!'
+            },
+            {
+              speaker: 'Sirkel Anak Parkiran',
+              role: 'Siswa di Parkiran Motor',
+              portrait: 'sirkel_1',
+              text: 'Boleh aja kami kasih tahu siapa pelakunya, tapi perut kami lagi keroncongan berat nih! Beliin dulu 3 makanan favorit kami di Kantin:'
+            },
+            {
+              speaker: 'Sirkel Anak Parkiran',
+              role: 'Siswa di Parkiran Motor',
+              portrait: 'sirkel_1',
+              text: '1. Bakso Bang Mullet\n2. Kebab Mamih\n3. Ayam Geprek Bunda\nKalau ketiganya sudah terkumpul, langsung kami bongkar siapa pelakunya!'
+            }
+          ], () => {
+            state.stage = 4;
+            updateHUD();
+            showCenterBanner('MISI KANTIN: KUMPULKAN 3 MAKANAN DARI VENDOR KANTIN!');
+          });
+        } else if (state.stage === 4) {
+          const sisa = 3 - countItems();
+          startDialogue([
+            {
+              speaker: 'Sirkel Anak Parkiran',
+              role: 'Siswa di Parkiran Motor',
+              portrait: 'sirkel_1',
+              text: `Masih kurang ${sisa} makanan lagi nih! Kami tunggu Bakso Bang Mullet, Kebab Mamih, dan Ayam Geprek Bunda dari Kantin ya!`
+            }
+          ]);
+        } else if (state.stage === 5) {
+          startDialogue([
+            {
+              speaker: 'Siswa OSIS (Kamu)',
+              role: 'Pengurus OSIS SMAN 2',
+              portrait: 'player',
+              text: 'Ini dia pesanan kalian: Bakso Bang Mullet, Kebab Mamih, dan Ayam Geprek Bunda sudah lengkap! Sekarang tepati janji kalian, siapa pelaku sebenarnya?'
+            },
+            {
+              speaker: 'Sirkel Anak Parkiran',
+              role: 'Siswa di Parkiran Motor',
+              portrait: 'sirkel_1',
+              text: 'Mantap jiwa! Makasih banyak ya! Sesuai janji, pelaku yang buang sampah berserakan di Ruang Pisman adalah ARYASATYA dan AGOY!'
+            },
+            {
+              speaker: 'Sirkel Anak Parkiran',
+              role: 'Siswa di Parkiran Motor',
+              portrait: 'sirkel_1',
+              text: 'Tadi mereka kabur lewat jalur selatan koridor menuju AREA BELAKANG SEKOLAH. Langsung samperin aja ke sana!'
+            }
+          ], () => {
+            sfx.itemGet();
+            state.itemsDelivered = true;
+            state.stage = 6;
+            updateHUD();
+            showCenterBanner('PELAKU TERUNGKAP: ARYASATYA & AGOY DI BELAKANG SEKOLAH!');
+          });
+        } else {
+          startDialogue([
+            {
+              speaker: 'Sirkel Anak Parkiran',
+              role: 'Siswa di Parkiran Motor',
+              portrait: 'sirkel_1',
+              text: 'Aryasatya dan Agoy ada di Area Belakang Sekolah (pintu kanan bawah koridor). Gasss tangkap mereka!'
+            }
+          ]);
+        }
+        return;
+      }
+
+      // --- BABAK 5: 3 VENDOR KANTIN ---
+      if (npcId === 'bang_mullet') {
+        if (state.items.bakso) {
+          startDialogue([
+            {
+              speaker: 'Bang Mullet',
+              role: 'Penjual Bakso Legendaris',
+              portrait: 'bang_mullet',
+              text: 'Bakso Bang Mullet sudah ada di tasmu! Semoga penyelidikanmu lancar, Detektif OSIS!'
+            }
+          ]);
+        } else if (state.stage < 4) {
+          startDialogue([
+            {
+              speaker: 'Bang Mullet',
+              role: 'Penjual Bakso Legendaris',
+              portrait: 'bang_mullet',
+              text: 'Halo! Bakso urat spesial Bang Mullet siap disajikan. Nanti kalau butuh pesanan khusus, mampir ke sini ya!'
+            }
+          ]);
+        } else {
+          startDialogue([
+            {
+              speaker: 'Bang Mullet',
+              role: 'Penjual Bakso Legendaris',
+              portrait: 'bang_mullet',
+              text: 'Mau pesan Bakso Bang Mullet? Boleh banget! Tapi jawab dulu 3 soal Peluang tingkat SEDANG dari Abang dengan akurasi minimal 80%!'
+            }
+          ], () => {
+            startQuiz({
+              npcId: 'bang_mullet',
+              title: 'Tantangan Bakso Bang Mullet (SEDANG)',
+              difficulty: 'sedang',
+              count: 3,
+              onPass: () => {
+                state.items.bakso = true;
+                sfx.itemGet();
+                checkAllFoodCollected();
+                updateHUD();
+                showCenterBanner('ITEM DIPEROLEH: 🍜 BAKSO BANG MULLET!');
+              }
+            });
+          });
+        }
+        return;
+      }
+
+      if (npcId === 'mamih') {
+        if (state.items.kebab) {
+          startDialogue([
+            {
+              speaker: 'Mamih',
+              role: 'Penjual Kebab Spesial',
+              portrait: 'mamih',
+              text: 'Kebab Mamih yang hangat sudah kamu bawa. Semangat mengungkap kebenarannya ya, Nak!'
+            }
+          ]);
+        } else if (state.stage < 4) {
+          startDialogue([
+            {
+              speaker: 'Mamih',
+              role: 'Penjual Kebab Spesial',
+              portrait: 'mamih',
+              text: 'Kebab daging panggang spesial Mamih selalu laris manis di SMAN 2 Tangerang!'
+            }
+          ]);
+        } else {
+          startDialogue([
+            {
+              speaker: 'Mamih',
+              role: 'Penjual Kebab Spesial',
+              portrait: 'mamih',
+              text: 'Kamu mencari Kebab Mamih untuk penyelidikan? Selesaikan 3 soal Peluang tingkat SEDANG dari Mamih (minimal 80% benar) dan kebab ini gratis untukmu!'
+            }
+          ], () => {
+            startQuiz({
+              npcId: 'mamih',
+              title: 'Tantangan Kebab Mamih (SEDANG)',
+              difficulty: 'sedang',
+              count: 3,
+              onPass: () => {
+                state.items.kebab = true;
+                sfx.itemGet();
+                checkAllFoodCollected();
+                updateHUD();
+                showCenterBanner('ITEM DIPEROLEH: 🌯 KEBAB MAMIH!');
+              }
+            });
+          });
+        }
+        return;
+      }
+
+      if (npcId === 'bunda') {
+        if (state.items.geprek) {
+          startDialogue([
+            {
+              speaker: 'Bunda',
+              role: 'Penjual Ayam Geprek Pedas',
+              portrait: 'bunda',
+              text: 'Ayam Geprek Bunda sudah kamu dapatkan! Hati-hati sambalnya pedas mantap!'
+            }
+          ]);
+        } else if (state.stage < 4) {
+          startDialogue([
+            {
+              speaker: 'Bunda',
+              role: 'Penjual Ayam Geprek Pedas',
+              portrait: 'bunda',
+              text: 'Ayam Geprek Bunda level 1 sampai 5 siap menggoyang lidah! Nanti ke sini lagi kalau perlu ya.'
+            }
+          ]);
+        } else {
+          startDialogue([
+            {
+              speaker: 'Bunda',
+              role: 'Penjual Ayam Geprek Pedas',
+              portrait: 'bunda',
+              text: 'Ayam Geprek Bunda ini menu paling spesial di kantin! Untuk mendapatkannya, taklukkan 5 soal Peluang tingkat SUSAH dari Bunda dengan akurasi minimal 80%!'
+            }
+          ], () => {
+            startQuiz({
+              npcId: 'bunda',
+              title: 'Tantangan Ayam Geprek Bunda (SUSAH)',
+              difficulty: 'susah',
+              count: 5,
+              onPass: () => {
+                state.items.geprek = true;
+                sfx.itemGet();
+                checkAllFoodCollected();
+                updateHUD();
+                showCenterBanner('ITEM DIPEROLEH: 🍗 AYAM GEPREK BUNDA!');
+              }
+            });
+          });
+        }
+        return;
+      }
+
+      // --- BABAK 7: KONFRONTASI ARYASATYA & AGOY ---
+      if (npcId === 'aryasatya' || npcId === 'agoy') {
+        if (state.stage === 6) {
+          startDialogue([
+            {
+              speaker: 'Siswa OSIS (Kamu)',
+              role: 'Pengurus OSIS SMAN 2',
+              portrait: 'player',
+              text: 'Berhenti kalian berdua! Aryasatya dan Agoy, semua bukti dan saksi mengarah kepada kalian sebagai pelaku yang membuang sampah berserakan di Ruang Ekskul Pisman!'
+            },
+            {
+              speaker: 'Aryasatya',
+              role: 'Pelaku Misterius #1',
+              portrait: 'aryasatya',
+              text: 'Cih... ketahuan juga akhirnya! Iya, memang kami berdua yang buang sampah di Ruang Pisman tadi karena malas jalan ke tempat pembuangan utama.'
+            },
+            {
+              speaker: 'Agoy',
+              role: 'Pelaku Misterius #2',
+              portrait: 'agoy',
+              text: 'Tapi kami nggak akan menyerahkan diri begitu saja ke Guru BK! Kalau kamu memang detektif hebat, buktikan dengan menjawab 5 soal Peluang tingkat SUSAH dari kami!'
+            },
+            {
+              speaker: 'Aryasatya & Agoy',
+              role: 'Duo Pelaku Ruang Pisman',
+              portrait: 'aryasatya',
+              text: 'Jika akurasimu mencapai minimal 80% (4 dari 5 soal benar), kami berjanji akan menyerahkan diri ke Guru BK dan membersihkan Ruang Pisman sampai kinclong!'
+            }
+          ], () => {
+            startQuiz({
+              npcId: 'aryasatya_agoy',
+              title: 'Konfrontasi Terakhir: Aryasatya & Agoy (SUSAH)',
+              difficulty: 'susah',
+              count: 5,
+              onPass: () => {
+                state.stage = 7;
+                updateHUD();
+                sfx.victory();
+                startDialogue([
+                  {
+                    speaker: 'Aryasatya',
+                    role: 'Pelaku #1',
+                    portrait: 'aryasatya',
+                    text: 'Luar biasa... semua perhitungan Peluangmu tepat sasaran. Kami kalah telak!'
+                  },
+                  {
+                    speaker: 'Agoy',
+                    role: 'Pelaku #2',
+                    portrait: 'agoy',
+                    text: 'Kami menyesal telah berbuat zholim mengotori Ruang Ekskul Pisman. Sesuai janji, kami akan menghadap Guru BK dan membersihkan ruangan itu sekarang juga.'
+                  },
+                  {
+                    speaker: 'Siswa OSIS (Kamu)',
+                    role: 'Pengurus OSIS SMAN 2',
+                    portrait: 'player',
+                    text: 'Bagus! Mengakui kesalahan dan bertanggung jawab adalah langkah awal untuk berubah menjadi lebih baik.'
+                  }
+                ], () => {
+                  showVictoryScreen();
+                });
+              }
+            });
+          });
+        } else if (state.stage === 7) {
+          startDialogue([
+            {
+              speaker: 'Aryasatya & Agoy',
+              role: 'Siswa SMAN 2 Tangerang',
+              portrait: 'aryasatya',
+              text: 'Kami sudah melapor ke Guru BK dan membersihkan Ruang Pisman. Terima kasih sudah menyadarkan kami!'
+            }
+          ]);
+        }
+      }
+    }
+
+    function checkAllFoodCollected() {
+      if (state.items.bakso && state.items.kebab && state.items.geprek && state.stage === 4) {
+        state.stage = 5;
+      }
+    }
+
+    function interactWithProp(prop) {
+      if (prop.id === 'papan_mtk') {
+        startDialogue([
+          {
+            speaker: 'Papan Tulis Kelas',
+            role: 'Catatan Pelajaran Pak Noadi',
+            portrait: 'pak_noadi',
+            text: 'Tertulis di papan kapur:\n• Peluang: P(A) = n(A) / n(S)\n• Komplemen: P(Aᶜ) = 1 - P(A)\n• Frekuensi Harapan: Fh = P(A) × n'
+          }
+        ]);
+      } else if (prop.id === 'sampah_pisman') {
+        if (state.stage < 7) {
+          state.inspectedTrash = true;
+          startDialogue([
+            {
+              speaker: 'TKP Ruang Ekskul Pisman',
+              role: 'Pemeriksaan Barang Bukti',
+              portrait: 'player',
+              text: 'Astaga! Tumpukan sampah plastik, botol minuman, bungkus bakso, kebab, dan kotak ayam geprek berserakan di atas karpet Ruang Pisman! Pelaku zholim ini harus segera ditemukan!'
+            }
+          ]);
+        } else {
+          startDialogue([
+            {
+              speaker: 'Ruang Ekskul Pisman',
+              role: 'Suasana Bersih & Nyaman',
+              portrait: 'player',
+              text: 'Alhamdulillah! Ruang Ekskul Pisman (Pengkajian Islam) kini sudah bersih, rapi, dan wangi kembali!'
+            }
+          ]);
+        }
+      }
+    }
+
+    function showVictoryScreen() {
+      const total = state.stats.totalAnswered;
+      const correct = state.stats.totalCorrect;
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 100;
+
+      document.getElementById('vic-total').textContent = total;
+      document.getElementById('vic-correct').textContent = correct;
+      document.getElementById('vic-accuracy').textContent = acc + '%';
+
+      let rank = 'DETEKTIF PELUANG';
+      if (acc >= 95) rank = 'SHERLOCK SMANDU (S+)';
+      else if (acc >= 85) rank = 'INVESTIGATOR ELIT (A)';
+      else rank = 'DETEKTIF OSIS (B+)';
+      document.getElementById('vic-rank').textContent = rank;
+
+      document.getElementById('modal-victory').classList.add('open');
+    }
+
+    /**
+     * =========================================================================
+     * 9. MAP RENDERING & PROCEDURAL TILE ARTWORK
+     * =========================================================================
+     */
+    function drawRoom(ctx, room) {
+      const W = COLS * TILE;
+      const H = ROWS * TILE;
+
+      // 1. Floor pattern
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const x = c * TILE;
+          const y = r * TILE;
+          const alt = (r + c) % 2 === 0;
+
+          if (room.floorStyle === 'classroom' || room.floorStyle === 'corridor') {
+            ctx.fillStyle = alt ? '#cbd5e1' : '#94a3b8';
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.strokeStyle = 'rgba(15,23,42,0.12)';
+            ctx.strokeRect(x, y, TILE, TILE);
+          } else if (room.floorStyle === 'wood') {
+            ctx.fillStyle = alt ? '#b45309' : '#92400e';
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.fillStyle = 'rgba(0,0,0,0.12)';
+            ctx.fillRect(x, y + 15, TILE, 1);
+          } else if (room.floorStyle === 'carpet') {
+            ctx.fillStyle = alt ? '#059669' : '#047857';
+            ctx.fillRect(x, y, TILE, TILE);
+            if (r >= 3 && r <= 11 && c >= 3 && c <= 16) {
+              ctx.strokeStyle = 'rgba(253, 224, 71, 0.25)';
+              ctx.strokeRect(x + 2, y + 2, TILE - 4, TILE - 4);
+            }
+          } else if (room.floorStyle === 'canteen') {
+            ctx.fillStyle = alt ? '#fed7aa' : '#fdba74';
+            ctx.fillRect(x, y, TILE, TILE);
+          } else if (room.floorStyle === 'asphalt') {
+            ctx.fillStyle = alt ? '#1e293b' : '#172033';
+            ctx.fillRect(x, y, TILE, TILE);
+            // Parking lines
+            if (r === 2 || r === 8) {
+              ctx.fillStyle = '#facc15';
+              ctx.fillRect(x + 4, y + 14, TILE - 8, 3);
+            }
+          } else if (room.floorStyle === 'courtyard') {
+            ctx.fillStyle = alt ? '#3f6212' : '#365314';
+            ctx.fillRect(x, y, TILE, TILE);
+            if (c >= 7 && c <= 12) {
+              ctx.fillStyle = alt ? '#64748b' : '#475569';
+              ctx.fillRect(x, y, TILE, TILE);
+            }
+          }
+        }
+      }
+
+      // 2. Perimeter Walls (with gaps for portals)
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const isBorder = r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1;
+          if (!isBorder) continue;
+
+          // Check if tile is a portal
+          const isPortal = room.portals.some(p =>
+            c >= p.x && c < p.x + p.w && r >= p.y && r < p.y + p.h
+          );
+
+          if (isPortal) {
+            // Glowing doorway floor
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(c * TILE + 2, r * TILE + 2, TILE - 4, TILE - 4);
+          } else {
+            ctx.fillStyle = room.wallColor;
+            ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+            ctx.fillStyle = room.wallTop;
+            ctx.fillRect(c * TILE, r * TILE, TILE, 10);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(c * TILE, r * TILE, TILE, TILE);
+          }
+        }
+      }
+
+      // 3. Draw Solids & Furniture
+      room.solids.forEach(s => {
+        const x = s.x * TILE;
+        const y = s.y * TILE;
+        const w = s.w * TILE;
+        const h = s.h * TILE;
+
+        if (s.type === 'whiteboard') {
+          ctx.fillStyle = '#064e3b';
+          ctx.fillRect(x, y + 4, w, h - 4);
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x, y + 4, w, h - 4);
+          ctx.fillStyle = '#ecfdf5';
+          ctx.font = '10px "Press Start 2P", monospace';
+          ctx.fillText('P(A) = n(A)/n(S)  |  Fh = P(A)×n', x + 12, y + 22);
+        } else if (s.type === 'desk' || s.type === 'teacher_desk' || s.type === 'bk_desk' || s.type === 'piket_desk' || s.type === 'canteen_table' || s.type === 'low_table') {
+          ctx.fillStyle = s.type === 'canteen_table' ? '#e11d48' : '#78350f';
+          ctx.fillRect(x + 2, y + 4, w - 4, h - 6);
+          ctx.fillStyle = s.type === 'canteen_table' ? '#fb7185' : '#b45309';
+          ctx.fillRect(x + 2, y + 4, w - 4, 8);
+          ctx.strokeStyle = '#1e1b18';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 2, y + 4, w - 4, h - 6);
+          if (s.type === 'piket_desk' || s.type === 'bk_desk') {
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '8px "Press Start 2P", monospace';
+            ctx.fillText(s.type === 'piket_desk' ? 'MEJA PIKET' : 'MEJA GURU BK', x + 16, y + 20);
+          }
+        } else if (s.type === 'bookshelf' || s.type === 'kitab_shelf') {
+          ctx.fillStyle = '#451a03';
+          ctx.fillRect(x + 2, y + 2, w - 4, h - 2);
+          const bookColors = ['#ef4444', '#3b82f6', '#10b981', '#eab308', '#a855f7'];
+          for (let bx = x + 6; bx < x + w - 8; bx += 7) {
+            ctx.fillStyle = bookColors[(bx / 7) % bookColors.length | 0];
+            ctx.fillRect(bx, y + 8, 5, 16);
+          }
+        } else if (s.type === 'locker') {
+          ctx.fillStyle = '#2563eb';
+          ctx.fillRect(x + 2, y + 2, w - 4, h - 2);
+          ctx.strokeStyle = '#1e3a8a';
+          ctx.strokeRect(x + 2, y + 2, w / 2 - 2, h - 2);
+          ctx.strokeRect(x + w / 2, y + 2, w / 2 - 2, h - 2);
+        } else if (s.type === 'mading') {
+          ctx.fillStyle = '#92400e';
+          ctx.fillRect(x, y + 4, w, h - 4);
+          ctx.fillStyle = '#fef3c7';
+          ctx.fillRect(x + 6, y + 8, w - 12, h - 12);
+          ctx.fillStyle = '#1e293b';
+          ctx.font = '8px "Press Start 2P", monospace';
+          ctx.fillText('MADING SMANDU', x + 12, y + 21);
+        } else if (s.type === 'plant' || s.type === 'bush') {
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(x + w * 0.3, y + h * 0.65, w * 0.4, h * 0.3);
+          ctx.fillStyle = '#16a34a';
+          ctx.beginPath();
+          ctx.arc(x + w * 0.5, y + h * 0.45, Math.min(w, h) * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.arc(x + w * 0.42, y + h * 0.38, Math.min(w, h) * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (s.type.startsWith('stall_')) {
+          const isBakso = s.type === 'stall_bakso';
+          const isKebab = s.type === 'stall_kebab';
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(x + 2, y + 18, w - 4, h - 20);
+          // Awning roof
+          ctx.fillStyle = isBakso ? '#16a34a' : isKebab ? '#db2777' : '#ea580c';
+          ctx.fillRect(x, y, w, 22);
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '7px "Press Start 2P", monospace';
+          const label = isBakso ? 'BAKSO MULLET' : isKebab ? 'KEBAB MAMIH' : 'GEPREK BUNDA';
+          ctx.fillText(label, x + 8, y + 14);
+        } else if (s.type.startsWith('moto_')) {
+          const bodyColor = s.type === 'moto_red' ? '#ef4444' :
+                            s.type === 'moto_blue' ? '#3b82f6' :
+                            s.type === 'moto_yellow' ? '#eab308' : '#64748b';
+          // Wheels
+          ctx.fillStyle = '#090d16';
+          ctx.fillRect(x + 22, y + 6, 18, 12);
+          ctx.fillRect(x + 22, y + h - 18, 18, 12);
+          // Motorcycle chassis
+          ctx.fillStyle = bodyColor;
+          ctx.fillRect(x + 18, y + 14, 26, h - 28);
+          // Seat & Handlebars
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(x + 20, y + 22, 22, 18);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillRect(x + 12, y + 14, 38, 4);
+        } else if (s.type === 'pisman_board') {
+          ctx.fillStyle = '#065f46';
+          ctx.fillRect(x, y + 4, w, h - 4);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y + 4, w, h - 4);
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '8px "Press Start 2P", monospace';
+          ctx.fillText('ROHIS PISMAN', x + 14, y + 21);
+        } else if (s.type === 'bench') {
+          ctx.fillStyle = '#92400e';
+          ctx.fillRect(x + 2, y + 6, w - 4, h - 12);
+        } else if (s.type === 'trash_bin_big') {
+          ctx.fillStyle = '#15803d';
+          ctx.fillRect(x + 8, y + 8, w - 16, h - 12);
+          ctx.fillStyle = '#bbf7d0';
+          ctx.font = '7px "Press Start 2P", monospace';
+          ctx.fillText('TONG', x + 14, y + 34);
+        }
+      });
+
+      // 4. Draw Trash Pile in Ruang Pisman (only if stage < 7)
+      if (room.id === 'pisman' && state.stage < 7) {
+        const tx = 8 * TILE;
+        const ty = 6 * TILE;
+        // Scattered trash bags, wrappers, cups
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.fillRect(tx + 8, ty + 8, 112, 76);
+
+        const trashItems = [
+          { dx: 18, dy: 20, c: '#1e293b', r: 12 },
+          { dx: 52, dy: 28, c: '#334155', r: 14 },
+          { dx: 88, dy: 22, c: '#0f172a', r: 11 },
+          { dx: 30, dy: 52, c: '#f8fafc', r: 8 },
+          { dx: 68, dy: 56, c: '#ef4444', r: 7 },
+          { dx: 96, dy: 50, c: '#facc15', r: 8 }
+        ];
+        trashItems.forEach(t => {
+          ctx.fillStyle = t.c;
+          ctx.beginPath();
+          ctx.arc(tx + t.dx, ty + t.dy, t.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.fillText('TUMPUKAN SAMPAH!', tx + 2, ty + 86);
+      }
+
+      // 5. Portal Labels
+      room.portals.forEach(p => {
+        const px = (p.x + p.w / 2) * TILE;
+        const py = (p.y + p.h / 2) * TILE;
+        ctx.font = '8px "Press Start 2P", monospace';
+        const textW = ctx.measureText(p.label).width;
+        const drawX = Math.max(8, Math.min(W - textW - 8, px - textW / 2));
+        const drawY = p.y === 0 ? 22 : p.y === ROWS - 1 ? H - 10 : py + 4;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(drawX - 4, drawY - 10, textW + 8, 14);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillText(p.label, drawX, drawY);
+      });
+    }
+
+    function drawExclamation(ctx, cx, cy, time) {
+      const bounce = Math.sin(time / 160) * 3;
+      const x = Math.round(cx - 7);
+      const y = Math.round(cy - 30 + bounce);
+
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(x, y, 14, 18);
+      ctx.strokeStyle = '#b91c1c';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, 14, 18);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(x + 5, y + 3, 4, 8);
+      ctx.fillRect(x + 5, y + 13, 4, 3);
+    }
+
+    /**
+     * =========================================================================
+     * 10. COLLISION, MOVEMENT & MAIN GAME LOOP
+     * =========================================================================
+     */
+    const keys = {};
+    const dpadState = { up: false, down: false, left: false, right: false };
+
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+
+      if (e.key === 'Escape') {
+        closeNotebook();
+        return;
+      }
+
+      if (k === 'b' && !state.quiz.active && !document.getElementById('modal-title').classList.contains('open')) {
+        const nb = document.getElementById('modal-notebook');
+        if (nb.classList.contains('open')) closeNotebook();
+        else openNotebook(false);
+        return;
+      }
+
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (document.getElementById('modal-title').classList.contains('open')) {
+          startNewSession();
+          return;
+        }
+        if (state.dialogue.active) {
+          e.preventDefault();
+          advanceDialogue();
+          return;
+        }
+        if (!isAnyModalOpen()) {
+          e.preventDefault();
+          triggerActionInteraction();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', e => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    // Touch D-Pad listeners
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const setDir = (val) => {
+        dpadState[dir] = val;
+        btn.classList.toggle('active', val);
+      };
+      btn.addEventListener('pointerdown', e => { e.preventDefault(); sfx.init(); setDir(true); });
+      btn.addEventListener('pointerup', e => { e.preventDefault(); setDir(false); });
+      btn.addEventListener('pointerleave', () => setDir(false));
+      btn.addEventListener('pointercancel', () => setDir(false));
+    });
+
+    document.getElementById('touch-btn-a').addEventListener('click', () => {
+      sfx.init();
+      if (state.dialogue.active) advanceDialogue();
+      else if (!isAnyModalOpen()) triggerActionInteraction();
+    });
+
+    document.getElementById('touch-btn-b').addEventListener('click', () => {
+      sfx.init();
+      if (state.quiz.active) return;
+      const nb = document.getElementById('modal-notebook');
+      if (nb.classList.contains('open')) closeNotebook();
+      else openNotebook(false);
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      const muted = sfx.toggleMute();
+      document.getElementById('sound-icon').textContent = muted ? '🔇' : '🔊';
+    });
+
+    function isAnyModalOpen() {
+      return (
+        document.getElementById('modal-title').classList.contains('open') ||
+        document.getElementById('modal-quiz').classList.contains('open') ||
+        document.getElementById('modal-quiz-result').classList.contains('open') ||
+        document.getElementById('modal-notebook').classList.contains('open') ||
+        document.getElementById('modal-victory').classList.contains('open')
+      );
+    }
+
+    function canOccupy(nx, ny) {
+      const room = ROOMS[state.room];
+      const half = 10; // Player collision radius
+      const left = nx - half;
+      const right = nx + half;
+      const top = ny - 6;
+      const bottom = ny + 12;
+
+      // Check room boundaries except portals
+      if (left < 0 || right > COLS * TILE || top < 0 || bottom > ROWS * TILE) {
+        return false;
+      }
+
+      // Check wall border tiles
+      const minC = Math.floor(left / TILE);
+      const maxC = Math.floor((right - 0.01) / TILE);
+      const minR = Math.floor(top / TILE);
+      const maxR = Math.floor((bottom - 0.01) / TILE);
+
+      for (let r = minR; r <= maxR; r++) {
+        for (let c = minC; c <= maxC; c++) {
+          const isBorder = r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1;
+          if (isBorder) {
+            const isPortal = room.portals.some(p =>
+              c >= p.x && c < p.x + p.w && r >= p.y && r < p.y + p.h
+            );
+            if (!isPortal) return false;
+          }
+        }
+      }
+
+      // Check solid furniture
+      for (const s of room.solids) {
+        const sx1 = s.x * TILE + 2;
+        const sy1 = s.y * TILE + 4;
+        const sx2 = (s.x + s.w) * TILE - 2;
+        const sy2 = (s.y + s.h) * TILE - 2;
+        if (right > sx1 && left < sx2 && bottom > sy1 && top < sy2) {
+          return false;
+        }
+      }
+
+      // Check trash pile in Pisman if not yet cleaned
+      if (room.id === 'pisman' && state.stage < 7) {
+        if (right > 8 * TILE + 6 && left < 12 * TILE - 6 && bottom > 6 * TILE + 6 && top < 9 * TILE - 6) {
+          return false;
+        }
+      }
+
+      // Check NPCs in current room
+      for (const npc of NPCS) {
+        if (npc.room !== state.room) continue;
+        if (npc.visible && !npc.visible()) continue;
+        if (Math.hypot(nx - npc.x, ny - npc.y) < 22) {
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    function checkPortalTransition() {
+      const room = ROOMS[state.room];
+      const pc = Math.floor(state.player.x / TILE);
+      const pr = Math.floor(state.player.y / TILE);
+
+      for (const p of room.portals) {
+        if (pc >= p.x && pc < p.x + p.w && pr >= p.y && pr < p.y + p.h) {
+          sfx.door();
+          state.room = p.targetRoom;
+          state.player.x = p.targetX;
+          state.player.y = p.targetY;
+          updateHUD();
+          showRoomToast('📍 ' + ROOMS[state.room].name);
+          break;
+        }
+      }
+    }
+
+    function triggerActionInteraction() {
+      // Find closest NPC or interactive prop in front / nearby
+      const reach = 54;
+      let bestNpc = null;
+      let bestDist = reach;
+
+      for (const npc of NPCS) {
+        if (npc.room !== state.room) continue;
+        if (npc.visible && !npc.visible()) continue;
+        const d = Math.hypot(state.player.x - npc.x, state.player.y - npc.y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestNpc = npc;
+        }
+      }
+
+      if (bestNpc) {
+        sfx.blip(600);
+        interactWithNPC(bestNpc.id);
+        return;
+      }
+
+      // Check interactive props
+      const room = ROOMS[state.room];
+      for (const prop of room.props) {
+        const cx = (prop.x + prop.w / 2) * TILE;
+        const cy = (prop.y + prop.h / 2) * TILE;
+        if (Math.hypot(state.player.x - cx, state.player.y - cy) < 76) {
+          sfx.blip(550);
+          interactWithProp(prop);
+          return;
+        }
+      }
+    }
+
+    function update(dt, now) {
+      // Typewriter dialogue update
+      if (state.dialogue.active) {
+        const line = state.dialogue.lines[state.dialogue.index];
+        if (line && state.dialogue.charIndex < line.text.length) {
+          state.dialogue.timer += dt;
+          if (state.dialogue.timer >= 0.018) {
+            state.dialogue.timer = 0;
+            state.dialogue.charIndex++;
+            document.getElementById('dialogue-text').textContent = line.text.slice(0, state.dialogue.charIndex);
+            if (state.dialogue.charIndex % 4 === 0) sfx.blip(480);
+          }
+        }
+        return;
+      }
+
+      if (!state.started || isAnyModalOpen()) return;
+
+      let vx = 0;
+      let vy = 0;
+      if (keys['arrowup'] || keys['w'] || dpadState.up) vy -= 1;
+      if (keys['arrowdown'] || keys['s'] || dpadState.down) vy += 1;
+      if (keys['arrowleft'] || keys['a'] || dpadState.left) vx -= 1;
+      if (keys['arrowright'] || keys['d'] || dpadState.right) vx += 1;
+
+      if (vx !== 0 || vy !== 0) {
+        const len = Math.hypot(vx, vy);
+        vx /= len;
+        vy /= len;
+
+        if (Math.abs(vx) > Math.abs(vy)) {
+          state.player.dir = vx < 0 ? 'left' : 'right';
+        } else {
+          state.player.dir = vy < 0 ? 'up' : 'down';
+        }
+
+        const stepX = vx * state.player.speed * dt;
+        const stepY = vy * state.player.speed * dt;
+
+        // Smooth axis-separated sliding collision
+        if (canOccupy(state.player.x + stepX, state.player.y)) {
+          state.player.x += stepX;
+        }
+        if (canOccupy(state.player.x, state.player.y + stepY)) {
+          state.player.y += stepY;
+        }
+
+        state.player.animTimer += dt;
+        if (state.player.animTimer >= 0.18) {
+          state.player.animTimer = 0;
+          state.player.frame = 1 - state.player.frame;
+        }
+        sfx.step();
+        checkPortalTransition();
+      } else {
+        state.player.frame = 0;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 11. CANVAS RESIZE & RENDER PIPELINE
+     * =========================================================================
+     */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const VIRT_W = COLS * TILE; // 640
+    const VIRT_H = ROWS * TILE; // 448
+
+    function resizeCanvas() {
+      const wrap = document.getElementById('viewport-wrap');
+      const rect = wrap.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(rect.width));
+      canvas.height = Math.max(220, Math.floor(rect.height));
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function render(now) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#060911';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Compute uniform scale to fit 640x448 cleanly in viewport
+      const scale = Math.min(canvas.width / VIRT_W, canvas.height / VIRT_H);
+      const offsetX = Math.floor((canvas.width - VIRT_W * scale) / 2);
+      const offsetY = Math.floor((canvas.height - VIRT_H * scale) / 2);
+
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+
+      const room = ROOMS[state.room];
+      drawRoom(ctx, room);
+
+      // Collect drawable entities (Player + visible NPCs) and Y-sort for RPG depth
+      const drawList = [];
+
+      drawList.push({
+        y: state.player.y,
+        draw: () => {
+          drawPixelCharacter(
+            ctx,
+            state.player.x - 16,
+            state.player.y - 20,
+            'player',
+            state.player.dir,
+            state.player.frame,
+            2
+          );
+        }
+      });
+
+      NPCS.forEach(npc => {
+        if (npc.room !== state.room) return;
+        if (npc.visible && !npc.visible()) return;
+        drawList.push({
+          y: npc.y,
+          draw: () => {
+            drawPixelCharacter(ctx, npc.x - 16, npc.y - 20, npc.design, npc.dir, 0, 2);
+
+            // Nameplate above NPC (skip duplicate for decorative sirkel members)
+            if (!npc.decorative) {
+              ctx.font = '7px "Press Start 2P", monospace';
+              const nw = ctx.measureText(npc.name).width;
+              ctx.fillStyle = 'rgba(9, 17, 32, 0.82)';
+              ctx.fillRect(npc.x - nw / 2 - 3, npc.y - 34, nw + 6, 11);
+              ctx.fillStyle = '#f8fafc';
+              ctx.fillText(npc.name, npc.x - nw / 2, npc.y - 26);
+            }
+
+            if (npc.hasExclamation && npc.hasExclamation()) {
+              drawExclamation(ctx, npc.x, npc.y - 14, now);
+            }
+          }
+        });
+      });
+
+      drawList.sort((a, b) => a.y - b.y);
+      drawList.forEach(item => item.draw());
+
+      // Interaction prompt bubble if player stands close to an interactable
+      if (state.started && !state.dialogue.active && !isAnyModalOpen()) {
+        const nearNpc = NPCS.find(n =>
+          n.room === state.room && (!n.visible || n.visible()) &&
+          Math.hypot(state.player.x - n.x, state.player.y - n.y) < 54
+        );
+        const nearProp = room.props.find(p =>
+          Math.hypot(state.player.x - (p.x + p.w / 2) * TILE, state.player.y - (p.y + p.h / 2) * TILE) < 76
+        );
+
+        if (nearNpc || nearProp) {
+          const hint = '[SPASI / A] PERIKSA';
+          ctx.font = '7px "Press Start 2P", monospace';
+          const hw = ctx.measureText(hint).width;
+          const hx = Math.max(6, Math.min(VIRT_W - hw - 12, state.player.x - hw / 2));
+          const hy = Math.max(16, state.player.y - 34);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(hx - 4, hy - 10, hw + 8, 13);
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(hx - 4, hy - 10, hw + 8, 13);
+          ctx.fillStyle = '#34d399';
+          ctx.fillText(hint, hx, hy - 1);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * =========================================================================
+     * 12. SESSION START / RESET & BOOTSTRAP
+     * =========================================================================
+     */
+    function startNewSession() {
+      sfx.init();
+      sfx.blip(660);
+
+      state.started = true;
+      state.stage = 0;
+      state.room = 'kelas';
+      state.player.x = 6 * 32 + 16;
+      state.player.y = 8 * 32 + 16;
+      state.player.dir = 'up';
+      state.items = { bakso: false, kebab: false, geprek: false };
+      state.itemsDelivered = false;
+      state.inspectedTrash = false;
+      state.notebookUnlocked = false;
+      state.stats = { totalAnswered: 0, totalCorrect: 0 };
+
+      document.getElementById('modal-title').classList.remove('open');
+      document.getElementById('modal-victory').classList.remove('open');
+      updateHUD();
+      showRoomToast('📍 ' + ROOMS[state.room].name);
+
+      // Opening intro prompt
+      setTimeout(() => {
+        startDialogue([
+          {
+            speaker: 'Siswa OSIS (Kamu)',
+            role: 'SMAN 2 Tangerang',
+            portrait: 'player',
+            text: 'Pelajaran Matematika Wajib bersama Pak Noadi sedang berlangsung. Ayo maju ke meja depan untuk menyimak materi Peluang hari ini!'
+          }
+        ]);
+      }, 250);
+    }
+
+    document.getElementById('btn-start-game').addEventListener('click', startNewSession);
+    document.getElementById('btn-play-again').addEventListener('click', startNewSession);
+
+    let lastTime = 0;
+    function gameLoop(now) {
+      if (!lastTime) lastTime = now;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      update(dt, now);
+      render(now);
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      renderTitlePreview();
+      updateHUD();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
